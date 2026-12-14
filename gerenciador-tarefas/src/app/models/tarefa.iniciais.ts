@@ -1,9 +1,7 @@
-import { PrioridadeTarefa, StatusTarefa, Tarefa } from './Tarefa.model';
+import { PrioridadeTarefa, StatusTarefa, Tarefa } from './tarefa.model';
+import { inicioDoDia } from './tarefa.regras';
 
-function emDias(dias: number): Date {
-  const hoje = new Date();
-  return new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + dias);
-}
+const hoje = new Date();
 
 export const TAREFAS_INICIAIS: readonly Tarefa[] = [
   {
@@ -13,8 +11,8 @@ export const TAREFAS_INICIAIS: readonly Tarefa[] = [
     status: StatusTarefa.EmAndamento,
     prioridade: PrioridadeTarefa.Alta,
     etiquetas: ['FPGA', 'UNIFEI'],
-    prazo: emDias(2),
-    criadaEm: emDias(-5),
+    prazo: inicioDoDia(hoje, 2),
+    criadaEm: inicioDoDia(hoje, -5),
   },
   {
     id: 'tarefa-2',
@@ -23,8 +21,8 @@ export const TAREFAS_INICIAIS: readonly Tarefa[] = [
     status: StatusTarefa.Pendente,
     prioridade: PrioridadeTarefa.Media,
     etiquetas: ['Angular', 'Tailwind'],
-    prazo: emDias(0),
-    criadaEm: emDias(-1),
+    prazo: inicioDoDia(hoje),
+    criadaEm: inicioDoDia(hoje, -1),
   },
   {
     id: 'tarefa-3',
@@ -32,8 +30,8 @@ export const TAREFAS_INICIAIS: readonly Tarefa[] = [
     status: StatusTarefa.Pendente,
     prioridade: PrioridadeTarefa.Alta,
     etiquetas: ['UNIFEI'],
-    prazo: emDias(-2),
-    criadaEm: emDias(-7),
+    prazo: inicioDoDia(hoje, -2),
+    criadaEm: inicioDoDia(hoje, -7),
   },
   {
     id: 'tarefa-4',
@@ -41,9 +39,9 @@ export const TAREFAS_INICIAIS: readonly Tarefa[] = [
     status: StatusTarefa.Concluida,
     prioridade: PrioridadeTarefa.Baixa,
     etiquetas: ['Docs'],
-    prazo: emDias(-6),
-    criadaEm: emDias(-9),
-    concluidaEm: emDias(-6),
+    prazo: inicioDoDia(hoje, -6),
+    criadaEm: inicioDoDia(hoje, -9),
+    concluidaEm: inicioDoDia(hoje, -6),
   },
   {
     id: 'tarefa-5',
@@ -51,6 +49,6 @@ export const TAREFAS_INICIAIS: readonly Tarefa[] = [
     status: StatusTarefa.Pendente,
     prioridade: PrioridadeTarefa.Baixa,
     etiquetas: [],
-    criadaEm: emDias(-3),
+    criadaEm: inicioDoDia(hoje, -3),
   },
 ];

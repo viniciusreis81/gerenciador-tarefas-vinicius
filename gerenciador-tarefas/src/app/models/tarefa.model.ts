@@ -41,8 +41,7 @@ export interface Tarefa {
 }
 
 export type ResultadoOperacao<T> =
-  | { readonly ok: true; readonly dados: T }
-  | { readonly ok: false; readonly erro: string };
+  { readonly ok: true; readonly dados: T } | { readonly ok: false; readonly erro: string };
 
 export const TITULO_MIN = 3;
 export const TITULO_MAX = 60;
