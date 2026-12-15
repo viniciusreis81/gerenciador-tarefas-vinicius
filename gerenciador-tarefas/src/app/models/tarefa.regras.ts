@@ -1,7 +1,10 @@
 import {
+  ContagemEtiqueta,
   Etiqueta,
+  FiltroTarefas,
   NovaTarefa,
   PrazoEntrada,
+  PrioridadeTarefa,
   ResultadoOperacao,
   StatusPrazo,
   StatusTarefa,
@@ -11,12 +14,42 @@ import {
 } from './tarefa.model';
 
 const DATA_SIMPLES = /^(\d{4})-(\d{2})-(\d{2})$/;
+const MS_POR_DIA = 86_400_000;
+
+export const ORDEM_URGENCIA: readonly StatusPrazo[] = [
+  StatusPrazo.Atrasada,
+  StatusPrazo.VenceHoje,
+  StatusPrazo.NoPrazo,
+  StatusPrazo.SemPrazo,
+];
+
+const PESO_PRIORIDADE: Record<PrioridadeTarefa, number> = {
+  [PrioridadeTarefa.Alta]: 0,
+  [PrioridadeTarefa.Media]: 1,
+  [PrioridadeTarefa.Baixa]: 2,
+};
 
 const sucesso = <T>(dados: T): ResultadoOperacao<T> => ({ ok: true, dados });
 const falha = <T>(erro: string): ResultadoOperacao<T> => ({ ok: false, erro });
 
 export function inicioDoDia(data: Date, deslocamentoDias = 0): Date {
   return new Date(data.getFullYear(), data.getMonth(), data.getDate() + deslocamentoDias);
+}
+
+export function diferencaEmDias(de: Date, ate: Date): number {
+  return Math.round((inicioDoDia(ate).getTime() - inicioDoDia(de).getTime()) / MS_POR_DIA);
+}
+
+function normalizarTexto(texto: string): string {
+  return texto
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim();
+}
+
+export function mesmoTexto(a: string, b: string): boolean {
+  return normalizarTexto(a) === normalizarTexto(b);
 }
 
 function validarTitulo(titulo: string): ResultadoOperacao<string> {
@@ -33,9 +66,7 @@ function validarTitulo(titulo: string): ResultadoOperacao<string> {
 function normalizarEtiquetas(etiquetas: readonly Etiqueta[]): Etiqueta[] {
   return etiquetas.reduce<Etiqueta[]>((unicas, etiqueta) => {
     const normalizada = etiqueta.trim().replace(/\s+/g, ' ');
-    const repetida = unicas.some(
-      (existente) => existente.localeCompare(normalizada, 'pt-BR', { sensitivity: 'base' }) === 0,
-    );
+    const repetida = unicas.some((existente) => mesmoTexto(existente, normalizada));
     return normalizada && !repetida ? [...unicas, normalizada] : unicas;
   }, []);
 }
@@ -96,16 +127,10 @@ export function iniciarTarefa(tarefa: Tarefa): ResultadoOperacao<Tarefa> {
   return sucesso({ ...tarefa, status: StatusTarefa.EmAndamento });
 }
 
-export function concluirTarefa(tarefa: Tarefa, agora = new Date()): Tarefa {
-  return tarefa.status === StatusTarefa.Concluida
-    ? tarefa
-    : { ...tarefa, status: StatusTarefa.Concluida, concluidaEm: agora };
-}
-
-export function reabrirTarefa(tarefa: Tarefa): Tarefa {
+export function alternarConclusao(tarefa: Tarefa, agora = new Date()): Tarefa {
   return tarefa.status === StatusTarefa.Concluida
     ? { ...tarefa, status: StatusTarefa.Pendente, concluidaEm: undefined }
-    : tarefa;
+    : { ...tarefa, status: StatusTarefa.Concluida, concluidaEm: agora };
 }
 
 export function calcularStatusPrazo(tarefa: Tarefa, hoje = new Date()): StatusPrazo {
@@ -113,14 +138,90 @@ export function calcularStatusPrazo(tarefa: Tarefa, hoje = new Date()): StatusPr
     return StatusPrazo.SemPrazo;
   }
 
-  const limite = inicioDoDia(tarefa.prazo).getTime();
-  const referencia = inicioDoDia(tarefa.concluidaEm ?? hoje).getTime();
-
-  if (referencia > limite) {
+  const dias = diferencaEmDias(tarefa.concluidaEm ?? hoje, tarefa.prazo);
+  if (dias < 0) {
     return StatusPrazo.Atrasada;
   }
-  if (referencia === limite && tarefa.status !== StatusTarefa.Concluida) {
+  if (dias === 0 && tarefa.status !== StatusTarefa.Concluida) {
     return StatusPrazo.VenceHoje;
   }
   return StatusPrazo.NoPrazo;
+}
+
+function contar<K extends string>(chaves: readonly K[], valores: readonly K[]): Record<K, number> {
+  const contagem = Object.fromEntries(chaves.map((chave) => [chave, 0])) as Record<K, number>;
+  for (const valor of valores) {
+    contagem[valor]++;
+  }
+  return contagem;
+}
+
+export function contarPorStatus(tarefas: readonly Tarefa[]): Record<StatusTarefa, number> {
+  return contar(
+    Object.values(StatusTarefa),
+    tarefas.map((tarefa) => tarefa.status),
+  );
+}
+
+export function contarPorStatusPrazo(
+  tarefas: readonly Tarefa[],
+  hoje = new Date(),
+): Record<StatusPrazo, number> {
+  return contar(
+    ORDEM_URGENCIA,
+    tarefas.map((tarefa) => calcularStatusPrazo(tarefa, hoje)),
+  );
+}
+
+export function listarEtiquetas(tarefas: readonly Tarefa[]): ContagemEtiqueta[] {
+  const contagem = new Map<string, ContagemEtiqueta>();
+  for (const etiqueta of tarefas.flatMap((tarefa) => tarefa.etiquetas)) {
+    const chave = normalizarTexto(etiqueta);
+    const atual = contagem.get(chave);
+    contagem.set(chave, {
+      etiqueta: atual?.etiqueta ?? etiqueta,
+      quantidade: (atual?.quantidade ?? 0) + 1,
+    });
+  }
+  return [...contagem.values()].sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, 'pt-BR'));
+}
+
+export function possuiFiltro({ status, statusPrazo, etiqueta, busca }: FiltroTarefas): boolean {
+  return Boolean(status || statusPrazo || etiqueta || busca.trim());
+}
+
+export function filtrarTarefas(
+  tarefas: readonly Tarefa[],
+  { status, statusPrazo, etiqueta, busca }: FiltroTarefas,
+  hoje = new Date(),
+): Tarefa[] {
+  const termo = normalizarTexto(busca);
+  return tarefas.filter(
+    (tarefa) =>
+      (!status || tarefa.status === status) &&
+      (!statusPrazo || calcularStatusPrazo(tarefa, hoje) === statusPrazo) &&
+      (!etiqueta || tarefa.etiquetas.some((existente) => mesmoTexto(existente, etiqueta))) &&
+      (!termo ||
+        normalizarTexto(
+          [tarefa.titulo, tarefa.descricao ?? '', ...tarefa.etiquetas].join(' '),
+        ).includes(termo)),
+  );
+}
+
+export function ordenarPorUrgencia(tarefas: readonly Tarefa[], hoje = new Date()): Tarefa[] {
+  return tarefas
+    .map((tarefa) => ({
+      tarefa,
+      chave: [
+        tarefa.status === StatusTarefa.Concluida ? 1 : 0,
+        ORDEM_URGENCIA.indexOf(calcularStatusPrazo(tarefa, hoje)),
+        tarefa.prazo?.getTime() ?? Number.POSITIVE_INFINITY,
+        PESO_PRIORIDADE[tarefa.prioridade],
+      ],
+    }))
+    .sort((a, b) => {
+      const indice = a.chave.findIndex((valor, i) => valor !== b.chave[i]);
+      return indice === -1 ? 0 : a.chave[indice] - b.chave[indice];
+    })
+    .map(({ tarefa }) => tarefa);
 }

@@ -45,3 +45,22 @@ export type ResultadoOperacao<T> =
 
 export const TITULO_MIN = 3;
 export const TITULO_MAX = 60;
+
+export interface FiltroTarefas {
+  readonly status: StatusTarefa | null;
+  readonly statusPrazo: StatusPrazo | null;
+  readonly etiqueta: Etiqueta | null;
+  readonly busca: string;
+}
+
+export const FILTRO_VAZIO: FiltroTarefas = {
+  status: null,
+  statusPrazo: null,
+  etiqueta: null,
+  busca: '',
+};
+
+export interface ContagemEtiqueta {
+  readonly etiqueta: Etiqueta;
+  readonly quantidade: number;
+}
