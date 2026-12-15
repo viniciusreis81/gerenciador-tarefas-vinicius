@@ -1,0 +1,40 @@
+<section class="card gap-5" aria-label="Filtros das tarefas">
+  <div>
+    <label for="filtro-busca" class="rotulo">Buscar</label>
+    <input
+      #campoBusca
+      id="filtro-busca"
+      type="search"
+      class="input"
+      placeholder="Título, descrição ou etiqueta"
+      autocomplete="off"
+      [value]="filtro.busca"
+      (input)="atualizar({ busca: campoBusca.value })"
+    />
+  </div>
+
+  @for (grupo of grupos; track grupo.legenda) {
+    <fieldset>
+      <legend class="rotulo">{{ grupo.legenda }}</legend>
+      <div class="flex flex-wrap gap-2">
+        @for (opcao of grupo.opcoes; track opcao.rotulo) {
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="opcao.ativa"
+            (click)="atualizar(opcao.aplicar)"
+          >
+            {{ opcao.rotulo }}
+            <span class="font-mono text-xs">{{ opcao.quantidade }}</span>
+          </button>
+        }
+      </div>
+    </fieldset>
+  }
+
+  @if (filtrando) {
+    <button type="button" class="btn btn-fantasma btn-sm self-start" (click)="limpar()">
+      Limpar filtros
+    </button>
+  }
+</section>
