@@ -1,3 +1,14 @@
 import { Routes } from '@angular/router';
+import { TarefaDetalhe } from './pages/tarefa-detalhe/tarefa-detalhe';
+import { TarefasLista } from './pages/tarefas-lista/tarefas-lista';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  { path: '', redirectTo: 'tarefas', pathMatch: 'full' },
+  { path: 'tarefas', component: TarefasLista, title: 'Tarefas | Gerenciador de Tarefas' },
+  {
+    path: 'tarefas/:id',
+    component: TarefaDetalhe,
+    title: 'Detalhe da tarefa | Gerenciador de Tarefas',
+  },
+  { path: '**', redirectTo: 'tarefas' },
+];
