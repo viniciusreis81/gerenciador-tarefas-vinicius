@@ -3,6 +3,8 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
+import { DeleteButton } from '../../components/delete-button/delete-button';
+import { ThemeToggle } from '../../components/theme-toggle/theme-toggle';
 import { StatusTarefa } from '../../models/tarefa.model';
 import {
   BORDA_PRAZO,
@@ -18,7 +20,7 @@ import { TarefasService } from '../../services/tarefas.service';
 
 @Component({
   selector: 'app-tarefa-detalhe',
-  imports: [DatePipe, RouterLink, StatusPrazoPipe],
+  imports: [DatePipe, DeleteButton, RouterLink, StatusPrazoPipe, ThemeToggle],
   templateUrl: './tarefa-detalhe.html',
   styleUrl: './tarefa-detalhe.css',
 })
@@ -52,6 +54,6 @@ export class TarefaDetalhe {
 
   protected excluir(id: string): void {
     this.tarefas.remover(id);
-    this.router.navigate(['/tarefas']);
+    this.router.navigate(['/tarefas'], { queryParamsHandling: 'preserve' });
   }
 }

@@ -1,6 +1,28 @@
+<header class="barra-topo md:sticky md:top-0 md:z-10">
+  <nav
+    class="mx-auto flex max-w-leitura items-center justify-between gap-4 px-gutter py-3"
+    aria-label="Navegação principal"
+  >
+    <a
+      routerLink="/tarefas"
+      queryParamsHandling="preserve"
+      class="font-display text-lg font-bold hover:text-acao"
+    >
+      Gerenciador de Tarefas
+    </a>
+    <app-theme-toggle />
+  </nav>
+</header>
+
 <main class="mx-auto flex max-w-leitura flex-col gap-grade px-gutter py-secao-sm">
   @if (detalhe(); as d) {
-    <a routerLink="/tarefas" class="btn btn-fantasma btn-sm self-start">Voltar para as tarefas</a>
+    <a
+      routerLink="/tarefas"
+      queryParamsHandling="preserve"
+      class="btn btn-fantasma btn-sm self-start"
+    >
+      Voltar para as tarefas
+    </a>
 
     <article class="card border-l-4 sm:p-cartao" [class]="bordaPrazo[d.statusPrazo]">
       <header class="flex flex-col gap-3">
@@ -81,9 +103,11 @@
         >
           {{ d.concluida ? 'Reabrir tarefa' : 'Concluir tarefa' }}
         </button>
-        <button type="button" class="btn btn-perigo ml-auto" (click)="excluir(d.tarefa.id)">
-          Excluir
-        </button>
+        <app-delete-button
+          class="ml-auto"
+          [titulo]="d.tarefa.titulo"
+          (confirmado)="excluir(d.tarefa.id)"
+        />
       </footer>
     </article>
   } @else {
@@ -92,7 +116,9 @@
       <p class="text-texto-suave">
         Ela pode ter sido excluída ou o endereço não corresponde a nenhuma tarefa.
       </p>
-      <a routerLink="/tarefas" class="btn btn-primario">Voltar para as tarefas</a>
+      <a routerLink="/tarefas" queryParamsHandling="preserve" class="btn btn-primario">
+        Voltar para as tarefas
+      </a>
     </section>
   }
 </main>
