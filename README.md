@@ -1,10 +1,10 @@
 # Gerenciador de Tarefas v1 · Semana 5 (Angular Pt.1)
 
 > ### 🔗 Aplicação publicada
->**https://gerenciador-tarefas-vinicius.vercel.app**
+> **https://gerenciador-tarefas-vinicius.vercel.app**
 >
-> Rotas diretas: [`/tarefas`](https://SEU-PROJETO.vercel.app/tarefas) ·
-> [`/tarefas/tarefa-1`](https://SEU-PROJETO.vercel.app/tarefas/tarefa-1)
+> Rotas diretas: [`/tarefas`](https://gerenciador-tarefas-vinicius.vercel.app/tarefas) ·
+> [`/tarefas/simular-logica-do-robo-no-quartus`](https://gerenciador-tarefas-vinicius.vercel.app/tarefas/simular-logica-do-robo-no-quartus)
 
 Capacitação Desktop da Asimov Jr. · Vinícius Reis 
 
