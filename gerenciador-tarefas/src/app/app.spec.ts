@@ -34,6 +34,20 @@ describe('App', () => {
     expect(pagina.querySelectorAll('app-task-card').length).toBe(5);
   });
 
+  it('deve aplicar o filtro lido dos query params', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/tarefas?status=CONCLUIDA');
+    const pagina = harness.routeNativeElement as HTMLElement;
+    expect(pagina.querySelectorAll('app-task-card').length).toBe(1);
+  });
+
+  it('deve ignorar valores desconhecidos nos query params', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/tarefas?status=INVALIDO&prazo=QUALQUER');
+    const pagina = harness.routeNativeElement as HTMLElement;
+    expect(pagina.querySelectorAll('app-task-card').length).toBe(5);
+  });
+
   it('deve abrir o detalhe com o título da tarefa como h1', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/tarefas/tarefa-1');
