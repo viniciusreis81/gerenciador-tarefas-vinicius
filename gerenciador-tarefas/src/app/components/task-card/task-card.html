@@ -67,13 +67,11 @@
     >
       Ver detalhes
     </button>
-    <button
-      type="button"
-      class="btn btn-perigo btn-sm ml-auto"
-      [attr.aria-label]="'Excluir ' + tarefa.titulo"
-      (click)="removida.emit(tarefa.id)"
-    >
-      Excluir
-    </button>
+    <app-delete-button
+      class="ml-auto"
+      compacto
+      [titulo]="tarefa.titulo"
+      (confirmado)="removida.emit(tarefa.id)"
+    />
   </footer>
 </article>

@@ -11,10 +11,11 @@ import {
 } from '../../models/tarefa.apresentacao';
 import { calcularStatusPrazo } from '../../models/tarefa.regras';
 import { StatusPrazoPipe } from '../../pipes/status-prazo.pipe';
+import { DeleteButton } from '../delete-button/delete-button';
 
 @Component({
   selector: 'app-task-card',
-  imports: [DatePipe, StatusPrazoPipe],
+  imports: [DatePipe, DeleteButton, StatusPrazoPipe],
   templateUrl: './task-card.html',
   styleUrl: './task-card.css',
   host: { class: 'block' },
