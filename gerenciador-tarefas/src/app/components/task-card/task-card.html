@@ -33,7 +33,7 @@
   </p>
 
   @if (tarefa.descricao) {
-    <p class="text-sm text-texto-suave" [class.line-clamp-2]="!expandida">{{ tarefa.descricao }}</p>
+    <p class="line-clamp-2 text-sm text-texto-suave">{{ tarefa.descricao }}</p>
   }
 
   @if (tarefa.etiquetas.length) {
@@ -53,17 +53,6 @@
     </ul>
   }
 
-  @if (expandida) {
-    <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-      <dt class="text-texto-suave">Criada em</dt>
-      <dd>{{ tarefa.criadaEm | date: 'dd/MM/yyyy' }}</dd>
-      @if (tarefa.concluidaEm; as concluidaEm) {
-        <dt class="text-texto-suave">Concluída em</dt>
-        <dd>{{ concluidaEm | date: 'dd/MM/yyyy' }}</dd>
-      }
-    </dl>
-  }
-
   <footer class="mt-auto flex flex-wrap gap-2 border-t border-borda pt-4">
     @if (pendente) {
       <button type="button" class="btn btn-secundario btn-sm" (click)="iniciada.emit(tarefa.id)">
@@ -73,10 +62,10 @@
     <button
       type="button"
       class="btn btn-fantasma btn-sm"
-      [attr.aria-expanded]="expandida"
-      (click)="detalhesAlternados.emit(tarefa.id)"
+      [attr.aria-label]="'Ver detalhes de ' + tarefa.titulo"
+      (click)="detalhesAbertos.emit(tarefa.id)"
     >
-      {{ expandida ? 'Ocultar detalhes' : 'Ver detalhes' }}
+      Ver detalhes
     </button>
     <button
       type="button"

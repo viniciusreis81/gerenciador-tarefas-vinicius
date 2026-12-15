@@ -21,11 +21,10 @@ import { StatusPrazoPipe } from '../../pipes/status-prazo.pipe';
 })
 export class TaskCard {
   @Input({ required: true }) tarefa!: Tarefa;
-  @Input() expandida = false;
   @Output() readonly iniciada = new EventEmitter<string>();
   @Output() readonly conclusaoAlternada = new EventEmitter<string>();
   @Output() readonly removida = new EventEmitter<string>();
-  @Output() readonly detalhesAlternados = new EventEmitter<string>();
+  @Output() readonly detalhesAbertos = new EventEmitter<string>();
   @Output() readonly etiquetaSelecionada = new EventEmitter<Etiqueta>();
 
   protected readonly rotuloStatus = ROTULO_STATUS;
