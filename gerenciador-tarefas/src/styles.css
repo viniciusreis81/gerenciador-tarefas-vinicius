@@ -2,6 +2,7 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Paleta da marca e de status: usada diretamente nas utilities (bg-primaria-500, text-erro-forte...). */
 @theme {
   --color-primaria-50: #eef7f6;
   --color-primaria-100: #d9edeb;
@@ -136,6 +137,7 @@
   }
 }
 
+/* Componentes do design system: classe base + modificador, como na Semana 4. */
 @layer components {
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-botao border border-transparent px-4 py-2 text-sm font-semibold transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50;
@@ -163,6 +165,10 @@
 
   .btn-perigo {
     @apply border-erro/60 text-erro-forte hover:bg-erro-claro dark:text-erro dark:hover:bg-erro/15;
+  }
+
+  .barra-topo {
+    @apply border-b border-borda bg-superficie/90 shadow-header backdrop-blur;
   }
 
   .card {
