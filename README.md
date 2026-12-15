@@ -6,6 +6,7 @@
 > Rotas diretas: [`/tarefas`](https://gerenciador-tarefas-vinicius.vercel.app/tarefas) ·
 > [`/tarefas/simular-logica-do-robo-no-quartus`](https://gerenciador-tarefas-vinicius.vercel.app/tarefas/simular-logica-do-robo-no-quartus)
 
+
 Capacitação Desktop da Asimov Jr. · Vinícius Reis 
 
 ---
