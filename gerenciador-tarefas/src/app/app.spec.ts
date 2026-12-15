@@ -1,24 +1,64 @@
 import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { App } from './app';
+import { routes } from './app.routes';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-    })
-      .compileComponents();
+      providers: [provideRouter(routes)],
+    }).compileComponents();
   });
 
-  it('should create the app', () => {
+  const titulos = (elemento: HTMLElement) =>
+    Array.from(elemento.querySelectorAll('h1'), (h1) => h1.textContent?.trim());
+
+  it('deve criar a aplicação', () => {
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+    expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, gerenciador-tarefas');
+  it('deve redirecionar a raiz para /tarefas', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/');
+    expect(TestBed.inject(Router).url).toBe('/tarefas');
+  });
+
+  it('deve renderizar a lista com um único h1 e as tarefas iniciais', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/tarefas');
+    const pagina = harness.routeNativeElement as HTMLElement;
+    expect(titulos(pagina)).toEqual(['Gerenciador de Tarefas']);
+    expect(pagina.querySelectorAll('app-task-card').length).toBe(5);
+  });
+
+  it('deve aplicar o filtro lido dos query params', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/tarefas?status=CONCLUIDA');
+    const pagina = harness.routeNativeElement as HTMLElement;
+    expect(pagina.querySelectorAll('app-task-card').length).toBe(1);
+  });
+
+  it('deve ignorar valores desconhecidos nos query params', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/tarefas?status=INVALIDO&prazo=QUALQUER');
+    const pagina = harness.routeNativeElement as HTMLElement;
+    expect(pagina.querySelectorAll('app-task-card').length).toBe(5);
+  });
+
+  it('deve abrir o detalhe com o título da tarefa como h1', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/tarefas/tarefa-1');
+    expect(titulos(harness.routeNativeElement as HTMLElement)).toEqual([
+      'Simular lógica do robô no Quartus',
+    ]);
+  });
+
+  it('deve avisar quando a tarefa não existe', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/tarefas/inexistente');
+    expect(titulos(harness.routeNativeElement as HTMLElement)).toEqual(['Tarefa não encontrada']);
   });
 });

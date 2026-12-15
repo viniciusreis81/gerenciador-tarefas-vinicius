@@ -1,0 +1,77 @@
+<article class="card h-full border-l-4" [class]="bordaPrazo[statusPrazo]">
+  <header class="flex items-start gap-3">
+    <input
+      type="checkbox"
+      class="mt-1 size-5 shrink-0 cursor-pointer accent-acao"
+      [checked]="concluida"
+      [attr.aria-label]="(concluida ? 'Reabrir: ' : 'Concluir: ') + tarefa.titulo"
+      (change)="conclusaoAlternada.emit(tarefa.id)"
+    />
+    <h3
+      class="flex-1 text-lg leading-tight"
+      [class.line-through]="concluida"
+      [class.text-texto-suave]="concluida"
+    >
+      {{ tarefa.titulo }}
+    </h3>
+    <span class="badge" [class]="'badge-' + tomPrioridade[tarefa.prioridade]">
+      <span class="sr-only">Prioridade</span>
+      {{ rotuloPrioridade[tarefa.prioridade] }}
+    </span>
+  </header>
+
+  <p class="flex flex-wrap items-center gap-2 text-sm">
+    <span class="badge" [class]="'badge-' + tomPrazo[statusPrazo]">{{ tarefa | statusPrazo }}</span>
+    @if (tarefa.prazo; as prazo) {
+      <time class="text-texto-suave" [attr.datetime]="prazo | date: 'yyyy-MM-dd'">
+        Prazo: {{ prazo | date: 'dd/MM/yyyy' }}
+      </time>
+    }
+    <span class="badge" [class]="'badge-' + tomStatus[tarefa.status]">
+      {{ rotuloStatus[tarefa.status] }}
+    </span>
+  </p>
+
+  @if (tarefa.descricao) {
+    <p class="line-clamp-2 text-sm text-texto-suave">{{ tarefa.descricao }}</p>
+  }
+
+  @if (tarefa.etiquetas.length) {
+    <ul class="flex flex-wrap gap-2" aria-label="Etiquetas">
+      @for (etiqueta of tarefa.etiquetas; track etiqueta) {
+        <li>
+          <button
+            type="button"
+            class="badge badge-primaria cursor-pointer hover:ring-2 hover:ring-acao"
+            [attr.aria-label]="'Filtrar pela etiqueta ' + etiqueta"
+            (click)="etiquetaSelecionada.emit(etiqueta)"
+          >
+            #{{ etiqueta }}
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  <footer class="mt-auto flex flex-wrap gap-2 border-t border-borda pt-4">
+    @if (pendente) {
+      <button type="button" class="btn btn-secundario btn-sm" (click)="iniciada.emit(tarefa.id)">
+        Iniciar
+      </button>
+    }
+    <button
+      type="button"
+      class="btn btn-fantasma btn-sm"
+      [attr.aria-label]="'Ver detalhes de ' + tarefa.titulo"
+      (click)="detalhesAbertos.emit(tarefa.id)"
+    >
+      Ver detalhes
+    </button>
+    <app-delete-button
+      class="ml-auto"
+      compacto
+      [titulo]="tarefa.titulo"
+      (confirmado)="removida.emit(tarefa.id)"
+    />
+  </footer>
+</article>

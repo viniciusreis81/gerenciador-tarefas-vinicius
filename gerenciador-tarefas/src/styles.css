@@ -1,3 +1,217 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Paleta da marca e de status: usada diretamente nas utilities (bg-primaria-500, text-erro-forte...). */
+@theme {
+  --color-primaria-50: #eef7f6;
+  --color-primaria-100: #d9edeb;
+  --color-primaria-200: #b2dcd7;
+  --color-primaria-300: #88c8c0;
+  --color-primaria-400: #59b3a8;
+  --color-primaria-500: #2a9d8f;
+  --color-primaria-600: #218276;
+  --color-primaria-700: #1b645c;
+  --color-primaria-800: #144b45;
+  --color-primaria-900: #0e3531;
+  --color-primaria: var(--color-primaria-500);
+
+  --color-sucesso-claro: #d8f3dc;
+  --color-sucesso: #40916c;
+  --color-sucesso-forte: #1b4332;
+  --color-alerta-claro: #fbf0d3;
+  --color-alerta: #e9c46a;
+  --color-alerta-forte: #7a5c12;
+  --color-erro-claro: #fbe2db;
+  --color-erro: #e76f51;
+  --color-erro-forte: #9c3218;
+  --color-info-claro: #dce8ee;
+  --color-info: #264653;
+  --color-info-forte: var(--color-info);
+
+  --font-sans: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --text-secao: 2rem;
+  --text-secao--line-height: 1.2;
+  --text-secao--letter-spacing: -0.01em;
+  --text-display: 2.75rem;
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.02em;
+
+  --spacing-gutter: 5%;
+  --spacing-grade: 1.5rem;
+  --spacing-cartao: 2rem;
+  --spacing-secao-sm: 3rem;
+  --spacing-secao: 4rem;
+
+  --container-conteudo: 1200px;
+  --container-leitura: 1000px;
+
+  --radius-botao: 6px;
+  --radius-midia: 8px;
+  --radius-cartao: 12px;
+
+  --shadow-header: 0 2px 10px rgb(0 0 0 / 0.05);
+  --shadow-cartao: 0 4px 15px rgb(0 0 0 / 0.05);
+  --shadow-cartao-hover: 0 8px 15px rgb(0 0 0 / 0.1);
+}
+
+/* Tokens semânticos: trocam de valor com o tema, então um único nome serve para claro e escuro. */
+@theme inline {
+  --color-fundo: var(--tema-fundo);
+  --color-superficie: var(--tema-superficie);
+  --color-midia: var(--tema-midia);
+  --color-texto: var(--tema-texto);
+  --color-texto-suave: var(--tema-texto-suave);
+  --color-borda: var(--tema-borda);
+  --color-borda-forte: var(--tema-borda-forte);
+  --color-acao: var(--tema-acao);
+  --color-acao-forte: var(--tema-acao-forte);
+  --color-sobre-acao: var(--tema-sobre-acao);
+}
+
+@layer base {
+  :root {
+    --neutro-0: #ffffff;
+    --neutro-50: #f8f9fa;
+    --neutro-100: #e9ecef;
+    --neutro-400: #7b8794;
+    --neutro-600: #5d6d7e;
+    --neutro-800: #2c3e50;
+
+    --grafite-100: #e0e0e0;
+    --grafite-300: #a0a0a0;
+    --grafite-400: #757575;
+    --grafite-600: #333333;
+    --grafite-700: #2a2a2a;
+    --grafite-800: #1e1e1e;
+    --grafite-900: #121212;
+
+    color-scheme: light;
+    --tema-fundo: var(--neutro-50);
+    --tema-superficie: var(--neutro-0);
+    --tema-midia: var(--neutro-100);
+    --tema-texto: var(--neutro-800);
+    --tema-texto-suave: var(--neutro-600);
+    --tema-borda: var(--neutro-100);
+    --tema-borda-forte: var(--neutro-400);
+    --tema-acao: var(--color-primaria-600);
+    --tema-acao-forte: var(--color-primaria-700);
+    --tema-sobre-acao: var(--neutro-0);
+  }
+
+  .dark {
+    color-scheme: dark;
+    --tema-fundo: var(--grafite-900);
+    --tema-superficie: var(--grafite-800);
+    --tema-midia: var(--grafite-700);
+    --tema-texto: var(--grafite-100);
+    --tema-texto-suave: var(--grafite-300);
+    --tema-borda: var(--grafite-600);
+    --tema-borda-forte: var(--grafite-400);
+    --tema-acao: var(--color-primaria-400);
+    --tema-acao-forte: var(--color-primaria-300);
+    --tema-sobre-acao: var(--grafite-900);
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-fundo);
+    color: var(--color-texto);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-bold);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-acao);
+    outline-offset: 2px;
+  }
+}
+
+/* Componentes do design system: classe base + modificador, como na Semana 4. */
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-botao border border-transparent px-4 py-2 text-sm font-semibold transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs;
+  }
+
+  .btn-icone {
+    @apply size-10 p-0;
+  }
+
+  .btn-primario {
+    @apply bg-acao text-sobre-acao hover:bg-acao-forte;
+  }
+
+  .btn-secundario {
+    @apply border-acao text-acao hover:bg-acao hover:text-sobre-acao;
+  }
+
+  .btn-fantasma {
+    @apply text-texto-suave hover:bg-midia hover:text-texto;
+  }
+
+  .btn-perigo {
+    @apply border-erro/60 text-erro-forte hover:bg-erro-claro dark:text-erro dark:hover:bg-erro/15;
+  }
+
+  .barra-topo {
+    @apply border-b border-borda bg-superficie/90 shadow-header backdrop-blur;
+  }
+
+  .card {
+    @apply flex flex-col gap-4 rounded-cartao border border-borda bg-superficie p-grade shadow-cartao;
+  }
+
+  .rotulo {
+    @apply mb-1.5 block text-sm font-semibold text-texto;
+  }
+
+  .input {
+    @apply w-full rounded-botao border border-borda-forte bg-superficie px-3 py-2 text-texto placeholder:text-texto-suave focus-visible:border-acao;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-2 rounded-full border border-borda px-3 py-1.5 text-sm font-medium text-texto-suave transition-colors hover:border-acao hover:text-texto aria-pressed:border-acao aria-pressed:bg-acao aria-pressed:text-sobre-acao;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+
+  .badge-neutro {
+    @apply bg-midia text-texto;
+  }
+
+  .badge-primaria {
+    @apply bg-primaria-100 text-primaria-800;
+  }
+
+  .badge-info {
+    @apply bg-info-claro text-info-forte;
+  }
+
+  .badge-sucesso {
+    @apply bg-sucesso-claro text-sucesso-forte;
+  }
+
+  .badge-alerta {
+    @apply bg-alerta-claro text-alerta-forte;
+  }
+
+  .badge-erro {
+    @apply bg-erro-claro text-erro-forte;
+  }
+}
