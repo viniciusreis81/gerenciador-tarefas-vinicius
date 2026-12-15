@@ -1,5 +1,4 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
   "outputDirectory": "dist/gerenciador-tarefas/browser",
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
