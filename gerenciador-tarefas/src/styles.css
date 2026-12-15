@@ -68,7 +68,7 @@
   --color-borda-forte: var(--tema-borda-forte);
   --color-acao: var(--tema-acao);
   --color-acao-forte: var(--tema-acao-forte);
-  --color-foco: var(--tema-foco);
+  --color-sobre-acao: var(--tema-sobre-acao);
 }
 
 @layer base {
@@ -98,7 +98,7 @@
     --tema-borda-forte: var(--neutro-400);
     --tema-acao: var(--color-primaria-600);
     --tema-acao-forte: var(--color-primaria-700);
-    --tema-foco: var(--color-primaria-300);
+    --tema-sobre-acao: var(--neutro-0);
   }
 
   .dark {
@@ -112,7 +112,7 @@
     --tema-borda-forte: var(--grafite-400);
     --tema-acao: var(--color-primaria-400);
     --tema-acao-forte: var(--color-primaria-300);
-    --tema-foco: var(--color-primaria-400);
+    --tema-sobre-acao: var(--grafite-900);
   }
 
   body {
@@ -128,5 +128,84 @@
   h4 {
     font-family: var(--font-display);
     font-weight: var(--font-weight-bold);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-acao);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-botao border border-transparent px-4 py-2 text-sm font-semibold transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs;
+  }
+
+  .btn-icone {
+    @apply size-10 p-0;
+  }
+
+  .btn-primario {
+    @apply bg-acao text-sobre-acao hover:bg-acao-forte;
+  }
+
+  .btn-secundario {
+    @apply border-acao text-acao hover:bg-acao hover:text-sobre-acao;
+  }
+
+  .btn-fantasma {
+    @apply text-texto-suave hover:bg-midia hover:text-texto;
+  }
+
+  .btn-perigo {
+    @apply border-erro/60 text-erro-forte hover:bg-erro-claro dark:text-erro dark:hover:bg-erro/15;
+  }
+
+  .card {
+    @apply flex flex-col gap-4 rounded-cartao border border-borda bg-superficie p-grade shadow-cartao;
+  }
+
+  .rotulo {
+    @apply mb-1.5 block text-sm font-semibold text-texto;
+  }
+
+  .input {
+    @apply w-full rounded-botao border border-borda-forte bg-superficie px-3 py-2 text-texto placeholder:text-texto-suave focus-visible:border-acao;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-2 rounded-full border border-borda px-3 py-1.5 text-sm font-medium text-texto-suave transition-colors hover:border-acao hover:text-texto aria-pressed:border-acao aria-pressed:bg-acao aria-pressed:text-sobre-acao;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+
+  .badge-neutro {
+    @apply bg-midia text-texto;
+  }
+
+  .badge-primaria {
+    @apply bg-primaria-100 text-primaria-800;
+  }
+
+  .badge-info {
+    @apply bg-info-claro text-info-forte;
+  }
+
+  .badge-sucesso {
+    @apply bg-sucesso-claro text-sucesso-forte;
+  }
+
+  .badge-alerta {
+    @apply bg-alerta-claro text-alerta-forte;
+  }
+
+  .badge-erro {
+    @apply bg-erro-claro text-erro-forte;
   }
 }
