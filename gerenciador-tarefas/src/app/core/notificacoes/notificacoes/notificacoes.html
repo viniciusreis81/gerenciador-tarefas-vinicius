@@ -1,0 +1,23 @@
+<ol class="flex flex-col gap-2" role="status" aria-live="polite" aria-label="Notificações">
+  @for (notificacao of notificacoes.notificacoes(); track notificacao.id) {
+    <li
+      class="card pointer-events-auto flex-row items-start gap-3 border-l-4 px-4 py-3 shadow-cartao-hover"
+      [class]="borda[notificacao.tipo]"
+    >
+      <p class="flex-1 text-sm font-semibold">
+        @if (notificacao.tipo === 'erro') {
+          <span class="sr-only">Erro:</span>
+        }
+        {{ notificacao.mensagem }}
+      </p>
+      <button
+        type="button"
+        class="btn btn-fantasma btn-sm -my-1 -mr-2"
+        aria-label="Fechar notificação"
+        (click)="notificacoes.fechar(notificacao.id)"
+      >
+        ✕
+      </button>
+    </li>
+  }
+</ol>
