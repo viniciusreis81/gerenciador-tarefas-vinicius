@@ -1,13 +1,13 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { StatusTarefa, Tarefa } from '../models/tarefa.model';
+import { StatusTarefa, Tarefa } from '../../../shared/models/tarefa.model';
 import {
   alternarConclusao,
   contarPorStatus,
   contarPorStatusPrazo,
   iniciarTarefa,
   listarEtiquetas,
-} from '../models/tarefa.regras';
-import { TAREFAS_INICIAIS } from '../models/tarefas-iniciais';
+} from '../../../shared/models/tarefa.regras';
+import { TAREFAS_INICIAIS } from './tarefas-iniciais';
 
 /** Fonte única das tarefas em memória, compartilhada entre a lista e o detalhe. */
 @Injectable({ providedIn: 'root' })

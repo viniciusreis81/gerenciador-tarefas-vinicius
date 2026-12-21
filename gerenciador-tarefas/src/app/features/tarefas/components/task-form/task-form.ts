@@ -1,9 +1,8 @@
 import { Component, EventEmitter, Output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { PrioridadeTarefa, Tarefa, TITULO_MAX } from '../../models/tarefa.model';
-import { ROTULO_PRIORIDADE } from '../../models/tarefa.apresentacao';
-import { criarTarefa } from '../../models/tarefa.regras';
-
+import { PrioridadeTarefa, Tarefa, TITULO_MAX } from '../../../../shared/models/tarefa.model';
+import { ROTULO_PRIORIDADE } from '../../../../shared/models/tarefa.apresentacao';
+import { criarTarefa } from '../../../../shared/models/tarefa.regras';
 interface Rascunho {
   titulo: string;
   descricao: string;

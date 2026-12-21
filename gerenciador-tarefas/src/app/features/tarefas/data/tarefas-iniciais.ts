@@ -1,5 +1,5 @@
-import { PrioridadeTarefa, StatusTarefa, Tarefa } from './tarefa.model';
-import { inicioDoDia } from './tarefa.regras';
+import { PrioridadeTarefa, StatusTarefa, Tarefa } from '../../../shared/models/tarefa.model';
+import { inicioDoDia } from '../../../shared/models/tarefa.regras';
 
 const hoje = new Date();
 

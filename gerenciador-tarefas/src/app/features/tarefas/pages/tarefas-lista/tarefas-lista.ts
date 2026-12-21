@@ -2,7 +2,7 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ParamMap, Params, Router } from '@angular/router';
 import { map } from 'rxjs';
-import { Header } from '../../components/header/header';
+import { Header } from '../../../../core/layout/header/header';
 import { TaskCard } from '../../components/task-card/task-card';
 import { TaskFilter } from '../../components/task-filter/task-filter';
 import { TaskForm } from '../../components/task-form/task-form';
@@ -12,9 +12,9 @@ import {
   StatusPrazo,
   StatusTarefa,
   Tarefa,
-} from '../../models/tarefa.model';
-import { filtrarTarefas, ordenarPorUrgencia, possuiFiltro } from '../../models/tarefa.regras';
-import { TarefasService } from '../../services/tarefas.service';
+} from '../../../../shared/models/tarefa.model';
+import { filtrarTarefas, ordenarPorUrgencia, possuiFiltro } from '../../../../shared/models/tarefa.regras';
+import { TarefasService } from '../../data/tarefas.service';
 
 const DURACAO_AVISO_MS = 4000;
 

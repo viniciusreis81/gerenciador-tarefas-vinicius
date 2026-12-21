@@ -1,8 +1,8 @@
 import { Component, Input } from '@angular/core';
-import { StatusPrazo } from '../../models/tarefa.model';
-import { ROTULO_PRAZO_PLURAL, TOM_PRAZO } from '../../models/tarefa.apresentacao';
-import { ORDEM_URGENCIA } from '../../models/tarefa.regras';
-import { ThemeToggle } from '../theme-toggle/theme-toggle';
+import { StatusPrazo } from '../../../shared/models/tarefa.model';
+import { ROTULO_PRAZO_PLURAL, TOM_PRAZO } from '../../../shared/models/tarefa.apresentacao';
+import { ORDEM_URGENCIA } from '../../../shared/models/tarefa.regras';
+import { ThemeToggle } from '../../tema/theme-toggle/theme-toggle';
 
 @Component({
   selector: 'app-header',

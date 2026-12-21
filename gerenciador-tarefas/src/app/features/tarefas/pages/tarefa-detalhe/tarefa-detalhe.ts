@@ -3,9 +3,9 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
-import { DeleteButton } from '../../components/delete-button/delete-button';
-import { ThemeToggle } from '../../components/theme-toggle/theme-toggle';
-import { StatusTarefa } from '../../models/tarefa.model';
+import { DeleteButton } from '../../../../shared/components/delete-button/delete-button';
+import { ThemeToggle } from '../../../../core/tema/theme-toggle/theme-toggle';
+import { StatusTarefa } from '../../../../shared/models/tarefa.model';
 import {
   BORDA_PRAZO,
   ROTULO_PRIORIDADE,
@@ -13,10 +13,10 @@ import {
   TOM_PRAZO,
   TOM_PRIORIDADE,
   TOM_STATUS,
-} from '../../models/tarefa.apresentacao';
-import { calcularStatusPrazo } from '../../models/tarefa.regras';
-import { StatusPrazoPipe } from '../../pipes/status-prazo.pipe';
-import { TarefasService } from '../../services/tarefas.service';
+} from '../../../../shared/models/tarefa.apresentacao';
+import { calcularStatusPrazo } from '../../../../shared/models/tarefa.regras';
+import { StatusPrazoPipe } from '../../../../shared/pipes/status-prazo.pipe';
+import { TarefasService } from '../../data/tarefas.service';
 
 @Component({
   selector: 'app-tarefa-detalhe',

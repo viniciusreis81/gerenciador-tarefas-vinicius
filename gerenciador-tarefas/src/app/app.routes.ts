@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
-import { TarefaDetalhe } from './pages/tarefa-detalhe/tarefa-detalhe';
-import { TarefasLista } from './pages/tarefas-lista/tarefas-lista';
+import { TarefaDetalhe } from './features/tarefas/pages/tarefa-detalhe/tarefa-detalhe';
+import { TarefasLista } from './features/tarefas/pages/tarefas-lista/tarefas-lista';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'tarefas', pathMatch: 'full' },

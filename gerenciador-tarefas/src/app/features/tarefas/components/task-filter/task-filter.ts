@@ -5,10 +5,9 @@ import {
   FiltroTarefas,
   StatusPrazo,
   StatusTarefa,
-} from '../../models/tarefa.model';
-import { ROTULO_PRAZO_PLURAL, ROTULO_STATUS_PLURAL } from '../../models/tarefa.apresentacao';
-import { mesmoTexto, ORDEM_URGENCIA, possuiFiltro } from '../../models/tarefa.regras';
-
+} from '../../../../shared/models/tarefa.model';
+import { ROTULO_PRAZO_PLURAL, ROTULO_STATUS_PLURAL } from '../../../../shared/models/tarefa.apresentacao';
+import { mesmoTexto, ORDEM_URGENCIA, possuiFiltro } from '../../../../shared/models/tarefa.regras';
 interface OpcaoFiltro {
   readonly rotulo: string;
   readonly quantidade: number;

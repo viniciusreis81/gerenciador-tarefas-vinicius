@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { Etiqueta, StatusPrazo, StatusTarefa, Tarefa } from '../../models/tarefa.model';
+import { Etiqueta, StatusPrazo, StatusTarefa, Tarefa } from '../../../../shared/models/tarefa.model';
 import {
   BORDA_PRAZO,
   ROTULO_PRIORIDADE,
@@ -8,10 +8,10 @@ import {
   TOM_PRAZO,
   TOM_PRIORIDADE,
   TOM_STATUS,
-} from '../../models/tarefa.apresentacao';
-import { calcularStatusPrazo } from '../../models/tarefa.regras';
-import { StatusPrazoPipe } from '../../pipes/status-prazo.pipe';
-import { DeleteButton } from '../delete-button/delete-button';
+} from '../../../../shared/models/tarefa.apresentacao';
+import { calcularStatusPrazo } from '../../../../shared/models/tarefa.regras';
+import { StatusPrazoPipe } from '../../../../shared/pipes/status-prazo.pipe';
+import { DeleteButton } from '../../../../shared/components/delete-button/delete-button';
 
 @Component({
   selector: 'app-task-card',
