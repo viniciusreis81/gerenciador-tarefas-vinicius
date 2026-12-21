@@ -1,0 +1,42 @@
+<div aria-live="polite">
+  @switch (estado()) {
+    @case ('offline') {
+      <div
+        class="card flex-row flex-wrap items-center gap-3 border-l-4 border-l-erro px-4 py-3"
+        role="alert"
+      >
+        <span class="size-2.5 shrink-0 rounded-full bg-erro" aria-hidden="true"></span>
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-semibold">
+            {{ possuiDados() ? 'Modo offline: exibindo os últimos dados carregados' : 'API indisponível' }}
+          </p>
+          <p class="text-sm text-texto-suave">
+            {{ mensagem() ?? 'Não foi possível falar com a API.' }}
+            @if (ultimaSincronizacao(); as quando) {
+              Última sincronização às
+              <time [attr.datetime]="quando.toISOString()">{{ quando | date: 'HH:mm' }}</time>.
+            }
+          </p>
+        </div>
+        <button type="button" class="btn btn-secundario btn-sm" (click)="tentarNovamente.emit()">
+          Tentar novamente
+        </button>
+      </div>
+    }
+    @case ('sincronizando') {
+      <p class="flex items-center gap-2 text-xs text-texto-suave">
+        <span class="size-2 animate-pulse rounded-full bg-alerta" aria-hidden="true"></span>
+        Sincronizando com a API…
+      </p>
+    }
+    @case ('online') {
+      <p class="flex items-center gap-2 text-xs text-texto-suave">
+        <span class="size-2 rounded-full bg-sucesso" aria-hidden="true"></span>
+        Sincronizado
+        @if (ultimaSincronizacao(); as quando) {
+          às <time [attr.datetime]="quando.toISOString()">{{ quando | date: 'HH:mm' }}</time>
+        }
+      </p>
+    }
+  }
+</div>

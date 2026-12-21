@@ -1,6 +1,8 @@
-import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
-import { TimeoutError, catchError, throwError, timeout } from 'rxjs';
+import { HttpErrorResponse, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { TimeoutError, catchError, defer, finalize, tap, throwError, timeout } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { SaudeApiService } from '../saude-api/saude-api.service';
 import { ErroApi } from './erro-api';
 
 export const TEMPO_LIMITE_API_MS = 5000;
@@ -10,9 +12,24 @@ export const apiErrorInterceptor: HttpInterceptorFn = (requisicao, proximo) => {
     return proximo(requisicao);
   }
 
-  return proximo(requisicao).pipe(
+  const saude = inject(SaudeApiService);
+
+  return defer(() => {
+    saude.iniciarRequisicao();
+    return proximo(requisicao);
+  }).pipe(
     timeout(TEMPO_LIMITE_API_MS),
-    catchError((erro: unknown) => throwError(() => traduzirErro(erro))),
+    tap((evento) => {
+      if (evento instanceof HttpResponse) {
+        saude.registrarSucesso();
+      }
+    }),
+    catchError((erro: unknown) => {
+      const erroApi = traduzirErro(erro);
+      saude.registrarFalha(erroApi);
+      return throwError(() => erroApi);
+    }),
+    finalize(() => saude.finalizarRequisicao()),
   );
 };
 

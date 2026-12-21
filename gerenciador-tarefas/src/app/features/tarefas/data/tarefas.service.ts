@@ -9,7 +9,6 @@ import {
 } from '../../../shared/models/tarefa.regras';
 import { TAREFAS_INICIAIS } from './tarefas-iniciais';
 
-/** Fonte única das tarefas em memória, compartilhada entre a lista e o detalhe. */
 @Injectable({ providedIn: 'root' })
 export class TarefasService {
   private readonly lista = signal<readonly Tarefa[]>(TAREFAS_INICIAIS);
