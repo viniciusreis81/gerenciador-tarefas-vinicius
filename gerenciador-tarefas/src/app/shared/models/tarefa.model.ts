@@ -43,6 +43,25 @@ export interface Tarefa {
 export type ResultadoOperacao<T> =
   { readonly ok: true; readonly dados: T } | { readonly ok: false; readonly erro: string };
 
+export interface TarefaDto {
+  readonly id: string;
+  readonly titulo: string;
+  readonly descricao: string | null;
+  readonly status: StatusTarefa;
+  readonly prioridade: PrioridadeTarefa;
+  readonly etiquetas: readonly Etiqueta[];
+  readonly prazo: string | null;
+  readonly criadaEm: string;
+  readonly concluidaEm: string | null;
+}
+
+export interface VisaoTarefa {
+  readonly tarefa: Tarefa;
+  readonly statusPrazo: StatusPrazo;
+  readonly concluida: boolean;
+  readonly pendente: boolean;
+}
+
 export const TITULO_MIN = 3;
 export const TITULO_MAX = 60;
 

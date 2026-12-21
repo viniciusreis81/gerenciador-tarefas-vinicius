@@ -9,8 +9,10 @@ import {
   StatusPrazo,
   StatusTarefa,
   Tarefa,
+  TarefaDto,
   TITULO_MAX,
   TITULO_MIN,
+  VisaoTarefa,
 } from './tarefa.model';
 
 const DATA_SIMPLES = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -38,6 +40,11 @@ export function inicioDoDia(data: Date, deslocamentoDias = 0): Date {
 
 export function diferencaEmDias(de: Date, ate: Date): number {
   return Math.round((inicioDoDia(ate).getTime() - inicioDoDia(de).getTime()) / MS_POR_DIA);
+}
+
+export function formatarDataLocal(data: Date): string {
+  const doisDigitos = (valor: number) => String(valor).padStart(2, '0');
+  return `${data.getFullYear()}-${doisDigitos(data.getMonth() + 1)}-${doisDigitos(data.getDate())}`;
 }
 
 function normalizarTexto(texto: string): string {
@@ -91,6 +98,66 @@ function converterPrazo(prazo: PrazoEntrada): ResultadoOperacao<Date> {
   return Number.isNaN(data.getTime())
     ? falha(`Prazo inválido: "${prazo}". Use o formato AAAA-MM-DD.`)
     : sucesso(data);
+}
+
+function converterInstante(texto: string, campo: string): ResultadoOperacao<Date> {
+  const data = new Date(texto);
+  return Number.isNaN(data.getTime())
+    ? falha(`Data inválida em "${campo}": "${texto}".`)
+    : sucesso(data);
+}
+
+function valorConhecido<T extends string>(opcoes: Record<string, T>, valor: string): boolean {
+  return (Object.values(opcoes) as string[]).includes(valor);
+}
+
+export function deDto(dto: TarefaDto): ResultadoOperacao<Tarefa> {
+  if (
+    !valorConhecido(StatusTarefa, dto.status) ||
+    !valorConhecido(PrioridadeTarefa, dto.prioridade)
+  ) {
+    return falha(`A tarefa "${dto.id}" tem status ou prioridade desconhecidos.`);
+  }
+
+  const prazo = dto.prazo === null ? undefined : converterPrazo(dto.prazo);
+  if (prazo && !prazo.ok) {
+    return prazo;
+  }
+  const criadaEm = converterInstante(dto.criadaEm, 'criadaEm');
+  if (!criadaEm.ok) {
+    return criadaEm;
+  }
+  const concluidaEm =
+    dto.concluidaEm === null ? undefined : converterInstante(dto.concluidaEm, 'concluidaEm');
+  if (concluidaEm && !concluidaEm.ok) {
+    return concluidaEm;
+  }
+
+  return sucesso({
+    id: dto.id,
+    titulo: dto.titulo,
+    descricao: dto.descricao ?? undefined,
+    status: dto.status,
+    prioridade: dto.prioridade,
+    etiquetas: [...dto.etiquetas],
+    prazo: prazo?.dados,
+    criadaEm: criadaEm.dados,
+    concluidaEm: concluidaEm?.dados,
+  });
+}
+
+export function paraDto(tarefa: Tarefa): TarefaDto {
+  return {
+    id: tarefa.id,
+    titulo: tarefa.titulo,
+    descricao: tarefa.descricao ?? null,
+    status: tarefa.status,
+    prioridade: tarefa.prioridade,
+    etiquetas: [...tarefa.etiquetas],
+    prazo: tarefa.prazo ? formatarDataLocal(tarefa.prazo) : null,
+    criadaEm: tarefa.criadaEm.toISOString(),
+    concluidaEm: tarefa.concluidaEm?.toISOString() ?? null,
+  };
 }
 
 export function criarTarefa(
@@ -148,6 +215,15 @@ export function calcularStatusPrazo(tarefa: Tarefa, hoje = new Date()): StatusPr
   return StatusPrazo.NoPrazo;
 }
 
+export function montarVisao(tarefa: Tarefa, hoje = new Date()): VisaoTarefa {
+  return {
+    tarefa,
+    statusPrazo: calcularStatusPrazo(tarefa, hoje),
+    concluida: tarefa.status === StatusTarefa.Concluida,
+    pendente: tarefa.status === StatusTarefa.Pendente,
+  };
+}
+
 function contar<K extends string>(chaves: readonly K[], valores: readonly K[]): Record<K, number> {
   const contagem = Object.fromEntries(chaves.map((chave) => [chave, 0])) as Record<K, number>;
   for (const valor of valores) {
@@ -170,6 +246,16 @@ export function contarPorStatusPrazo(
   return contar(
     ORDEM_URGENCIA,
     tarefas.map((tarefa) => calcularStatusPrazo(tarefa, hoje)),
+  );
+}
+
+export function contarUrgenciaAbertas(
+  tarefas: readonly Tarefa[],
+  hoje = new Date(),
+): Record<StatusPrazo, number> {
+  return contarPorStatusPrazo(
+    tarefas.filter((tarefa) => tarefa.status !== StatusTarefa.Concluida),
+    hoje,
   );
 }
 
