@@ -1,0 +1,111 @@
+@let tarefa = visao.tarefa;
+<article
+  class="card h-full border-l-4 transition-opacity"
+  [class]="bordaPrazo[visao.statusPrazo]"
+  [class.opacity-60]="salvando"
+  [attr.aria-busy]="salvando"
+>
+  <header class="flex items-start gap-3">
+    <input
+      type="checkbox"
+      class="mt-1 size-5 shrink-0 cursor-pointer accent-acao disabled:cursor-wait"
+      [checked]="visao.concluida"
+      [disabled]="salvando"
+      [attr.aria-label]="(visao.concluida ? 'Reabrir: ' : 'Concluir: ') + tarefa.titulo"
+      (change)="conclusaoAlternada.emit(tarefa.id)"
+    />
+    <h3
+      class="flex-1 text-lg leading-tight"
+      [class.line-through]="visao.concluida"
+      [class.text-texto-suave]="visao.concluida"
+    >
+      {{ tarefa.titulo }}
+    </h3>
+    <span class="badge" [class]="'badge-' + tomPrioridade[tarefa.prioridade]">
+      <span class="sr-only">Prioridade</span>
+      {{ rotuloPrioridade[tarefa.prioridade] }}
+    </span>
+  </header>
+
+  <p class="flex flex-wrap items-center gap-2 text-sm">
+    <span class="badge" [class]="'badge-' + tomPrazo[visao.statusPrazo]">
+      {{ tarefa | statusPrazo }}
+    </span>
+    @if (tarefa.prazo; as prazo) {
+      <time class="text-texto-suave" [attr.datetime]="prazo | date: 'yyyy-MM-dd'">
+        Prazo: {{ prazo | date: 'dd/MM/yyyy' }}
+      </time>
+    }
+    <span class="badge" [class]="'badge-' + tomStatus[tarefa.status]">
+      {{ rotuloStatus[tarefa.status] }}
+    </span>
+    @if (salvando) {
+      <span class="badge badge-neutro">Salvando…</span>
+    }
+  </p>
+
+  @if (falha; as mensagem) {
+    <p class="flex flex-wrap items-center gap-2 text-sm" role="alert">
+      <span class="badge badge-erro">Não salva</span>
+      <span class="text-texto-suave">{{ mensagem }}</span>
+    </p>
+  }
+
+  @if (tarefa.descricao) {
+    <p class="line-clamp-2 text-sm text-texto-suave">{{ tarefa.descricao }}</p>
+  }
+
+  @if (tarefa.etiquetas.length) {
+    <ul class="flex flex-wrap gap-2" aria-label="Etiquetas">
+      @for (etiqueta of tarefa.etiquetas; track etiqueta) {
+        <li>
+          <button
+            type="button"
+            class="badge badge-primaria badge-botao"
+            [attr.aria-label]="'Filtrar pela etiqueta ' + etiqueta"
+            (click)="etiquetaSelecionada.emit(etiqueta)"
+          >
+            #{{ etiqueta }}
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  <footer class="mt-auto flex flex-wrap gap-2 border-t border-borda pt-4">
+    @if (falha) {
+      <button
+        type="button"
+        class="btn btn-secundario btn-sm"
+        [disabled]="salvando"
+        (click)="reenvio.emit(tarefa.id)"
+      >
+        Reenviar
+      </button>
+    } @else if (visao.pendente) {
+      <button
+        type="button"
+        class="btn btn-secundario btn-sm"
+        [disabled]="salvando"
+        (click)="iniciada.emit(tarefa.id)"
+      >
+        Iniciar
+      </button>
+    }
+    <button
+      type="button"
+      class="btn btn-fantasma btn-sm"
+      [attr.aria-label]="'Ver detalhes de ' + tarefa.titulo"
+      (click)="detalhesAbertos.emit(tarefa.id)"
+    >
+      Ver detalhes
+    </button>
+    <app-delete-button
+      class="ml-auto"
+      compacto
+      [titulo]="tarefa.titulo"
+      [desabilitado]="salvando"
+      (confirmado)="removida.emit(tarefa.id)"
+    />
+  </footer>
+</article>

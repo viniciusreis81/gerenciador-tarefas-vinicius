@@ -1,0 +1,61 @@
+{
+  "tarefas": [
+    {
+      "id": "tarefa-1",
+      "titulo": "Simular lógica do robô no Quartus",
+      "descricao": "Validar a máquina de estados do seguidor de linha antes de gravar na FPGA.",
+      "status": "EM_ANDAMENTO",
+      "prioridade": "ALTA",
+      "etiquetas": ["FPGA", "UNIFEI"],
+      "prazoEmDias": 2,
+      "criadaHaDias": 5
+    },
+    {
+      "id": "tarefa-2",
+      "titulo": "Configurar Tailwind no Gerenciador",
+      "descricao": "Levar os tokens do design system da Semana 4 para o projeto Angular.",
+      "status": "PENDENTE",
+      "prioridade": "MEDIA",
+      "etiquetas": ["Angular", "Tailwind"],
+      "prazoEmDias": 0,
+      "criadaHaDias": 1
+    },
+    {
+      "id": "tarefa-3",
+      "titulo": "Revisar lista de Controle Clássico",
+      "status": "PENDENTE",
+      "prioridade": "ALTA",
+      "etiquetas": ["UNIFEI"],
+      "prazoEmDias": -2,
+      "criadaHaDias": 7
+    },
+    {
+      "id": "tarefa-4",
+      "titulo": "Escrever README da Semana 4",
+      "status": "CONCLUIDA",
+      "prioridade": "BAIXA",
+      "etiquetas": ["Docs"],
+      "prazoEmDias": -6,
+      "criadaHaDias": 9,
+      "concluidaHaDias": 6
+    },
+    {
+      "id": "tarefa-5",
+      "titulo": "Estudar Signals para o desafio bônus",
+      "status": "PENDENTE",
+      "prioridade": "BAIXA",
+      "etiquetas": [],
+      "criadaHaDias": 3
+    },
+    {
+      "id": "tarefa-6",
+      "titulo": "Gravar vídeo da Semana 6",
+      "descricao": "Mostrar o service, o formulário reativo, a API e a visão única em até 5 minutos.",
+      "status": "PENDENTE",
+      "prioridade": "ALTA",
+      "etiquetas": ["Asimov", "Angular"],
+      "prazoEmDias": 1,
+      "criadaHaDias": 0
+    }
+  ]
+}

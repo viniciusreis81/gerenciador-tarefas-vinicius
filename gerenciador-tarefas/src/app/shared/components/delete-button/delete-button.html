@@ -1,0 +1,33 @@
+@if (confirmando()) {
+  <button
+    type="button"
+    class="btn btn-perigo"
+    [class.btn-sm]="compacto"
+    [disabled]="desabilitado"
+    [attr.aria-label]="'Confirmar exclusão de ' + titulo"
+    (click)="confirmado.emit()"
+  >
+    Confirmar exclusão
+  </button>
+  <button
+    #emFoco
+    type="button"
+    class="btn btn-fantasma"
+    [class.btn-sm]="compacto"
+    (click)="definirConfirmacao(false)"
+  >
+    Cancelar
+  </button>
+} @else {
+  <button
+    #emFoco
+    type="button"
+    class="btn btn-perigo"
+    [class.btn-sm]="compacto"
+    [disabled]="desabilitado"
+    [attr.aria-label]="'Excluir ' + titulo"
+    (click)="definirConfirmacao(true)"
+  >
+    Excluir
+  </button>
+}

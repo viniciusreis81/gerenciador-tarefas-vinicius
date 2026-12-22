@@ -1,0 +1,54 @@
+<app-header />
+
+<main
+  class="mx-auto flex max-w-leitura flex-col gap-grade px-gutter py-secao-sm"
+  [attr.aria-busy]="tarefas.carregando()"
+>
+  @if (visao(); as v) {
+    <a
+      [routerLink]="['/tarefas', v.tarefa.id]"
+      queryParamsHandling="preserve"
+      class="btn btn-fantasma btn-sm self-start"
+    >
+      Voltar para o detalhe
+    </a>
+
+    <hgroup>
+      <h1 class="text-2xl md:text-secao">Editar tarefa</h1>
+      <p class="text-sm text-texto-suave">{{ v.tarefa.titulo }}</p>
+    </hgroup>
+
+    <app-task-form
+      titulo="Dados da tarefa"
+      [tarefa]="v.tarefa"
+      [erro]="erro()"
+      [salvando]="tarefas.salvando(v.tarefa.id)"
+      (enviada)="salvar($event)"
+      (cancelada)="voltarParaDetalhe()"
+    />
+  } @else if (!tarefas.carregada() && tarefas.erro()) {
+    <section class="card items-start border-l-4 border-l-erro sm:p-cartao" role="alert">
+      <h1 class="text-2xl md:text-secao">Não foi possível carregar a tarefa</h1>
+      <p class="text-texto-suave">{{ tarefas.erro() }}</p>
+      <button type="button" class="btn btn-primario" (click)="tarefas.tentarNovamente()">
+        Tentar novamente
+      </button>
+    </section>
+  } @else if (!tarefas.carregada()) {
+    <section class="card sm:p-cartao" role="status">
+      <h1 class="sr-only">Carregando tarefa</h1>
+      <div class="h-8 w-2/3 animate-pulse rounded bg-midia" aria-hidden="true"></div>
+      <div class="h-64 animate-pulse rounded bg-midia" aria-hidden="true"></div>
+    </section>
+  } @else {
+    <section class="card items-start sm:p-cartao">
+      <h1 class="text-2xl md:text-secao">Tarefa não encontrada</h1>
+      <p class="text-texto-suave">
+        Ela pode ter sido excluída ou o endereço não corresponde a nenhuma tarefa.
+      </p>
+      <a routerLink="/tarefas" queryParamsHandling="preserve" class="btn btn-primario">
+        Voltar para as tarefas
+      </a>
+    </section>
+  }
+</main>

@@ -2,12 +2,15 @@
   "name": "gerenciador-tarefas",
   "version": "0.0.0",
   "scripts": {
-    "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test"
-  },
+  "ng": "ng",
+  "start": "ng serve",
+  "api": "node scripts/gerar-db.mjs --se-ausente && json-server db.json --port 3000",
+  "api:reset": "node scripts/gerar-db.mjs",
+  "dev": "concurrently --kill-others --names api,app --prefix-colors magenta,cyan \"npm:api\" \"npm:start\"",
+  "build": "ng build",
+  "watch": "ng build --watch --configuration development",
+  "test": "ng test"
+},
   "private": true,
   "packageManager": "npm@11.20.0",
   "dependencies": {
@@ -25,7 +28,9 @@
     "@angular/cli": "^22.3.1",
     "@angular/compiler-cli": "^22.3.0",
     "@tailwindcss/postcss": "^4.1.12",
+    "concurrently": "^9.2.5",
     "jsdom": "^31.0.0",
+    "json-server": "1.0.0-beta.15",
     "postcss": "^8.5.3",
     "prettier": "^3.8.1",
     "tailwindcss": "^4.1.12",

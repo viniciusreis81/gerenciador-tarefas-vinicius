@@ -1,0 +1,104 @@
+<section class="card" [attr.aria-labelledby]="prefixo + '-cabecalho'">
+  <h2 [id]="prefixo + '-cabecalho'" class="text-xl">{{ titulo() }}</h2>
+
+  <form class="flex flex-col gap-4" novalidate [formGroup]="formulario" (ngSubmit)="enviar()">
+    @let erroTitulo = mensagemDeErro('titulo');
+    <div>
+      <label [for]="prefixo + '-titulo'" class="rotulo flex items-baseline justify-between gap-3">
+        Título
+        <span class="font-mono text-xs font-normal text-texto-suave" aria-hidden="true">
+          {{ tamanhoTitulo() }}/{{ tituloMax }}
+        </span>
+      </label>
+      <input
+        [id]="prefixo + '-titulo'"
+        class="input"
+        formControlName="titulo"
+        placeholder="Ex.: Gravar vídeo da Semana 6"
+        autocomplete="off"
+        required
+        [attr.maxlength]="tituloMax"
+        [attr.aria-invalid]="erroTitulo ? true : null"
+        [attr.aria-describedby]="descricaoDe('titulo', true)"
+      />
+      <p [id]="prefixo + '-titulo-ajuda'" class="mt-1.5 text-xs text-texto-suave">
+        Entre {{ tituloMin }} e {{ tituloMax }} caracteres.
+      </p>
+      @if (erroTitulo) {
+        <p [id]="prefixo + '-titulo-erro'" class="mt-1 text-xs font-semibold text-erro-texto">
+          {{ erroTitulo }}
+        </p>
+      }
+    </div>
+
+    <div>
+      <label [for]="prefixo + '-descricao'" class="rotulo">Descrição (opcional)</label>
+      <textarea
+        [id]="prefixo + '-descricao'"
+        class="input resize-y"
+        rows="3"
+        formControlName="descricao"
+      ></textarea>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label [for]="prefixo + '-prioridade'" class="rotulo">Prioridade</label>
+        <select [id]="prefixo + '-prioridade'" class="input" formControlName="prioridade">
+          @for (prioridade of prioridades; track prioridade) {
+            <option [value]="prioridade">{{ rotuloPrioridade[prioridade] }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        @let erroPrazo = mensagemDeErro('prazo');
+        <label [for]="prefixo + '-prazo'" class="rotulo">Prazo (opcional)</label>
+        <input
+          [id]="prefixo + '-prazo'"
+          type="date"
+          class="input"
+          formControlName="prazo"
+          [attr.aria-invalid]="erroPrazo ? true : null"
+          [attr.aria-describedby]="descricaoDe('prazo', false)"
+        />
+        @if (erroPrazo) {
+          <p [id]="prefixo + '-prazo-erro'" class="mt-1 text-xs font-semibold text-erro-texto">
+            {{ erroPrazo }}
+          </p>
+        }
+      </div>
+    </div>
+
+    <div>
+      <label [for]="prefixo + '-etiquetas'" class="rotulo">Etiquetas (opcional)</label>
+      <input
+        [id]="prefixo + '-etiquetas'"
+        class="input"
+        formControlName="etiquetas"
+        placeholder="Ex.: Angular, UNIFEI"
+        autocomplete="off"
+        [attr.aria-describedby]="prefixo + '-etiquetas-ajuda'"
+      />
+      <p [id]="prefixo + '-etiquetas-ajuda'" class="mt-1.5 text-xs text-texto-suave">
+        Separe as etiquetas por vírgula.
+      </p>
+    </div>
+
+    @if (erro(); as mensagem) {
+      <p class="text-sm font-semibold text-erro-texto" role="alert">{{ mensagem }}</p>
+    }
+
+    <div class="flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-primario flex-1" [disabled]="salvando()">
+        @if (salvando()) {
+          Salvando…
+        } @else {
+          {{ modoEdicao() ? 'Salvar alterações' : 'Adicionar tarefa' }}
+        }
+      </button>
+      @if (modoEdicao()) {
+        <button type="button" class="btn btn-fantasma" (click)="cancelada.emit()">Cancelar</button>
+      }
+    </div>
+  </form>
+</section>

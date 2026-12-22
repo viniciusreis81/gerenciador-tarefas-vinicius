@@ -1,0 +1,174 @@
+<app-header />
+<main
+  class="mx-auto flex max-w-leitura flex-col gap-grade px-gutter py-secao-sm"
+  [attr.aria-busy]="tarefas.carregando()"
+>
+  @if (tarefas.carregada() || !saude.offline()) {
+    <app-status-api
+      [estado]="saude.estado()"
+      [mensagem]="saude.mensagem()"
+      [ultimaSincronizacao]="saude.ultimaSincronizacao()"
+      [possuiDados]="tarefas.carregada()"
+      [salvando]="tarefas.resumoSincronia().salvando"
+      [comFalha]="tarefas.resumoSincronia().comFalha"
+      (tentarNovamente)="tarefas.tentarNovamente()"
+      (repetirFalhas)="tarefas.repetirFalhas()"
+    />
+  }
+
+  @if (detalhe(); as d) {
+    <a
+      routerLink="/tarefas"
+      queryParamsHandling="preserve"
+      class="btn btn-fantasma btn-sm self-start"
+    >
+      Voltar para as tarefas
+    </a>
+
+    <article class="card border-l-4 sm:p-cartao" [class]="bordaPrazo[d.statusPrazo]">
+      <header class="flex flex-col gap-3">
+        <h1
+          class="text-2xl md:text-secao"
+          [class.line-through]="d.concluida"
+          [class.text-texto-suave]="d.concluida"
+        >
+          {{ d.tarefa.titulo }}
+        </h1>
+        <p class="flex flex-wrap gap-2">
+          <span class="badge" [class]="'badge-' + tomPrazo[d.statusPrazo]">
+            {{ d.tarefa | statusPrazo }}
+          </span>
+          <span class="badge" [class]="'badge-' + tomStatus[d.tarefa.status]">
+            {{ rotuloStatus[d.tarefa.status] }}
+          </span>
+          <span class="badge" [class]="'badge-' + tomPrioridade[d.tarefa.prioridade]">
+            Prioridade {{ rotuloPrioridade[d.tarefa.prioridade] }}
+          </span>
+        </p>
+      </header>
+
+      @if (tarefas.falhaDe(d.tarefa.id); as falha) {
+        <p class="flex flex-wrap items-center gap-2 text-sm" role="alert">
+          <span class="badge badge-erro">Não salva</span>
+          <span class="text-texto-suave">{{ falha }}</span>
+        </p>
+      }
+
+      @if (d.tarefa.descricao) {
+        <p class="max-w-prose">{{ d.tarefa.descricao }}</p>
+      }
+
+      <dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
+        <dt class="font-semibold text-texto-suave">Prazo</dt>
+        <dd>
+          @if (d.tarefa.prazo; as prazo) {
+            <time [attr.datetime]="prazo | date: 'yyyy-MM-dd'">
+              {{ prazo | date: 'dd/MM/yyyy' }}
+            </time>
+          } @else {
+            Sem prazo definido
+          }
+        </dd>
+
+        <dt class="font-semibold text-texto-suave">Criada em</dt>
+        <dd>
+          <time [attr.datetime]="d.tarefa.criadaEm | date: 'yyyy-MM-dd'">
+            {{ d.tarefa.criadaEm | date: 'dd/MM/yyyy' }}
+          </time>
+        </dd>
+
+        @if (d.tarefa.concluidaEm; as concluidaEm) {
+          <dt class="font-semibold text-texto-suave">Concluída em</dt>
+          <dd>
+            <time [attr.datetime]="concluidaEm | date: 'yyyy-MM-dd'">
+              {{ concluidaEm | date: 'dd/MM/yyyy' }}
+            </time>
+          </dd>
+        }
+
+        <dt class="font-semibold text-texto-suave">Etiquetas</dt>
+        <dd>
+           @if (d.tarefa.etiquetas.length) {
+            <ul class="flex flex-wrap gap-2">
+              @for (etiqueta of d.tarefa.etiquetas; track etiqueta) {
+                <li class="badge badge-primaria">#{{ etiqueta }}</li>
+              }
+            </ul>
+          } @else {
+            <p>Nenhuma etiqueta</p>
+          }
+        </dd>
+      </dl>
+
+      <footer class="flex flex-wrap gap-2 border-t border-borda pt-4">
+        @let salvando = tarefas.salvando(d.tarefa.id);
+        @if (tarefas.falhaDe(d.tarefa.id)) {
+          <button
+            type="button"
+            class="btn btn-secundario"
+            [disabled]="salvando"
+            (click)="tarefas.repetir(d.tarefa.id)"
+          >
+            Reenviar alteração
+          </button>
+        } @else if (d.pendente) {
+          <button
+            type="button"
+            class="btn btn-secundario"
+            [disabled]="salvando"
+            (click)="tarefas.iniciar(d.tarefa.id)"
+          >
+            Iniciar
+          </button>
+        }
+        <button
+          type="button"
+          class="btn btn-primario"
+          [disabled]="salvando"
+          (click)="tarefas.alternarConclusao(d.tarefa.id)"
+        >
+          {{ salvando ? 'Salvando…' : d.concluida ? 'Reabrir tarefa' : 'Concluir tarefa' }}
+        </button>
+        
+        <a
+          [routerLink]="['/tarefas', d.tarefa.id, 'editar']"
+          queryParamsHandling="preserve"
+          class="btn btn-fantasma"
+        >
+          Editar
+        </a>
+        
+        <app-delete-button
+          class="ml-auto"
+          [titulo]="d.tarefa.titulo"
+          [desabilitado]="salvando"
+          (confirmado)="excluir(d.tarefa.id)"
+        />
+      </footer>
+    </article>
+  } @else if (!tarefas.carregada() && tarefas.erro()) {
+    <section class="card items-start border-l-4 border-l-erro sm:p-cartao" role="alert">
+      <h1 class="text-2xl md:text-secao">Não foi possível carregar a tarefa</h1>
+      <p class="text-texto-suave">{{ tarefas.erro() }}</p>
+      <button type="button" class="btn btn-primario" (click)="tarefas.tentarNovamente()">
+        Tentar novamente
+      </button>
+    </section>
+  } @else if (!tarefas.carregada()) {
+    <section class="card sm:p-cartao" role="status">
+      <h1 class="sr-only">Carregando tarefa</h1>
+      <div class="h-8 w-2/3 animate-pulse rounded bg-midia" aria-hidden="true"></div>
+      <div class="h-24 animate-pulse rounded bg-midia" aria-hidden="true"></div>
+    </section>
+  } @else {
+    <section class="card items-start sm:p-cartao">
+      <h1 class="text-2xl md:text-secao">Tarefa não encontrada</h1>
+      <p class="text-texto-suave">
+        Ela pode ter sido excluída ou o endereço não corresponde a nenhuma tarefa.
+      </p>
+      <a routerLink="/tarefas" queryParamsHandling="preserve" class="btn btn-primario">
+        Voltar para as tarefas
+      </a>
+    </section>
+  }
+</main>
