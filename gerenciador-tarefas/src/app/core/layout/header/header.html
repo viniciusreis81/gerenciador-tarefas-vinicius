@@ -1,15 +1,22 @@
 <header class="barra-topo">
   <nav
-    class="mx-auto flex h-topo max-w-conteudo items-center justify-between gap-4 px-gutter"
+    class="mx-auto flex min-h-topo max-w-conteudo flex-wrap items-center gap-x-grade gap-y-3 px-gutter py-3"
     aria-label="Navegação principal"
   >
-    <a
-      routerLink="/tarefas"
-      queryParamsHandling="preserve"
-      class="font-display text-lg font-bold hover:text-acao"
-    >
-      Gerenciador de Tarefas
-    </a>
-    <app-theme-toggle />
+    <div class="mr-auto">
+      <ng-content select="[cabecalho-titulo]">
+        <a
+          routerLink="/tarefas"
+          queryParamsHandling="preserve"
+          class="font-display text-lg font-bold hover:text-acao"
+        >
+          Gerenciador de Tarefas
+        </a>
+      </ng-content>
+    </div>
+    <div class="order-last w-full md:order-none md:w-auto">
+      <ng-content />
+    </div>
+    <app-theme-toggle class="md:order-last" />
   </nav>
 </header>

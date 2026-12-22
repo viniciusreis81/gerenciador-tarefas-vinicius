@@ -2,6 +2,7 @@ import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ParamMap, Params, Router } from '@angular/router';
 import { map } from 'rxjs';
+import { Header } from '../../../../core/layout/header/header';
 import { ResumoUrgencia } from '../../components/resumo-urgencia/resumo-urgencia';
 import { NotificacaoService } from '../../../../core/notificacoes/notificacao.service';
 import { SaudeApiService } from '../../../../core/saude-api/saude-api.service';
@@ -38,7 +39,7 @@ function paraQueryParams({ status, statusPrazo, etiqueta, busca }: FiltroTarefas
 
 @Component({
   selector: 'app-tarefas-lista',
-  imports: [ResumoUrgencia, StatusApi, TaskForm, TaskFilter, TaskCard],
+  imports: [Header, ResumoUrgencia, StatusApi, TaskForm, TaskFilter, TaskCard],
   templateUrl: './tarefas-lista.html',
   styleUrl: './tarefas-lista.css',
 })

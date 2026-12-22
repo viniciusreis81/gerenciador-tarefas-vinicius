@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Header } from '../../../../core/layout/header/header';
 import { map } from 'rxjs';
 import { NotificacaoService } from '../../../../core/notificacoes/notificacao.service';
 import { SaudeApiService } from '../../../../core/saude-api/saude-api.service';
@@ -20,7 +21,7 @@ import { TarefasService } from '../../data/tarefas.service';
 
 @Component({
   selector: 'app-tarefa-detalhe',
-  imports: [DatePipe, DeleteButton, RouterLink, StatusApi, StatusPrazoPipe],
+  imports: [DatePipe, DeleteButton, Header, RouterLink, StatusApi, StatusPrazoPipe],
   templateUrl: './tarefa-detalhe.html',
   styleUrl: './tarefa-detalhe.css',
 })
