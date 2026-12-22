@@ -1,8 +1,8 @@
-import { Component, EventEmitter, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Input, Output, booleanAttribute } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { PrioridadeTarefa, Tarefa, TITULO_MAX } from '../../../../shared/models/tarefa.model';
+import { NovaTarefa, PrioridadeTarefa, TITULO_MAX } from '../../../../shared/models/tarefa.model';
 import { ROTULO_PRIORIDADE } from '../../../../shared/models/tarefa.apresentacao';
-import { criarTarefa } from '../../../../shared/models/tarefa.regras';
+
 interface Rascunho {
   titulo: string;
   descricao: string;
@@ -27,31 +27,27 @@ const rascunhoVazio = (): Rascunho => ({
   host: { class: 'block' },
 })
 export class TaskForm {
-  @Output() readonly criada = new EventEmitter<Tarefa>();
+  @Input() erro: string | null = null;
+  @Input({ transform: booleanAttribute }) salvando = false;
+  @Output() readonly enviada = new EventEmitter<NovaTarefa>();
 
   protected readonly tituloMax = TITULO_MAX;
   protected readonly prioridades = Object.values(PrioridadeTarefa);
   protected readonly rotuloPrioridade = ROTULO_PRIORIDADE;
-  protected readonly erro = signal<string | null>(null);
   protected rascunho = rascunhoVazio();
+
+  limpar(): void {
+    this.rascunho = rascunhoVazio();
+  }
 
   protected enviar(): void {
     const { titulo, descricao, prioridade, prazo, etiquetas } = this.rascunho;
-    const resultado = criarTarefa(crypto.randomUUID(), {
+    this.enviada.emit({
       titulo,
       descricao,
       prioridade,
       prazo: prazo || undefined,
       etiquetas: etiquetas.split(','),
     });
-
-    if (!resultado.ok) {
-      this.erro.set(resultado.erro);
-      return;
-    }
-
-    this.criada.emit(resultado.dados);
-    this.rascunho = rascunhoVazio();
-    this.erro.set(null);
   }
 }

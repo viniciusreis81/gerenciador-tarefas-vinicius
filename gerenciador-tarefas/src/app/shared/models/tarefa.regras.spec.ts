@@ -4,6 +4,7 @@ import {
   calcularStatusPrazo,
   contarUrgenciaAbertas,
   deDto,
+  editarTarefa,
   formatarDataLocal,
   montarVisao,
   paraDto,
@@ -140,5 +141,44 @@ describe('prazo e urgência com datas locais', () => {
     const contagem = contarUrgenciaAbertas([atrasada, concluidaAtrasada], hojeTarde);
     expect(contagem[StatusPrazo.Atrasada]).toBe(1);
     expect(contagem[StatusPrazo.NoPrazo]).toBe(0);
+  });
+});
+
+describe('editarTarefa', () => {
+  it('altera os dados preservando status e datas de criação e conclusão', () => {
+    const original = lerDto({
+      ...dtoBase,
+      status: StatusTarefa.Concluida,
+      concluidaEm: instante(2026, 11, 21, 15, 0),
+    });
+    const resultado = editarTarefa(original, {
+      titulo: '  Revisar Controle Moderno  ',
+      prioridade: PrioridadeTarefa.Baixa,
+      etiquetas: ['UNIFEI', 'unifei', ' Provas '],
+      prazo: '2026-12-30',
+    });
+    expect(resultado.ok && resultado.dados).toMatchObject({
+      id: 't1',
+      titulo: 'Revisar Controle Moderno',
+      status: StatusTarefa.Concluida,
+      etiquetas: ['UNIFEI', 'Provas'],
+      criadaEm: original.criadaEm,
+      concluidaEm: original.concluidaEm,
+    });
+    expect(resultado.ok && resultado.dados.prazo?.getDate()).toBe(30);
+  });
+
+  it('recusa título curto e prazo inexistente', () => {
+    const original = lerDto(dtoBase);
+    expect(editarTarefa(original, { titulo: 'ab', prioridade: PrioridadeTarefa.Alta }).ok).toBe(
+      false,
+    );
+    expect(
+      editarTarefa(original, {
+        titulo: 'Válido',
+        prioridade: PrioridadeTarefa.Alta,
+        prazo: '2026-02-30',
+      }).ok,
+    ).toBe(false);
   });
 });

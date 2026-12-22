@@ -187,6 +187,27 @@ export function criarTarefa(
   });
 }
 
+export function editarTarefa(tarefa: Tarefa, dados: NovaTarefa): ResultadoOperacao<Tarefa> {
+  const titulo = validarTitulo(dados.titulo);
+  if (!titulo.ok) {
+    return titulo;
+  }
+
+  const prazo = dados.prazo === undefined ? undefined : converterPrazo(dados.prazo);
+  if (prazo && !prazo.ok) {
+    return prazo;
+  }
+
+  return sucesso({
+    ...tarefa,
+    titulo: titulo.dados,
+    descricao: dados.descricao?.trim() || undefined,
+    prioridade: dados.prioridade,
+    etiquetas: normalizarEtiquetas(dados.etiquetas ?? []),
+    prazo: prazo?.dados,
+  });
+}
+
 export function iniciarTarefa(tarefa: Tarefa): ResultadoOperacao<Tarefa> {
   if (tarefa.status === StatusTarefa.Concluida) {
     return falha('Não é possível iniciar uma tarefa que já foi concluída.');

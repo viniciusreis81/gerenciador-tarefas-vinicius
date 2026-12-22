@@ -3,48 +3,90 @@
 <main
   class="mx-auto grid max-w-conteudo gap-grade px-gutter py-secao-sm lg:grid-cols-[minmax(0,22rem)_1fr] lg:items-start"
 >
+  @if (tarefas.carregada() || !saude.offline()) {
+    <app-status-api
+      class="lg:col-span-2"
+      [estado]="saude.estado()"
+      [mensagem]="saude.mensagem()"
+      [ultimaSincronizacao]="saude.ultimaSincronizacao()"
+      [possuiDados]="tarefas.carregada()"
+      [salvando]="tarefas.resumoSincronia().salvando"
+      [comFalha]="tarefas.resumoSincronia().comFalha"
+      (tentarNovamente)="tarefas.tentarNovamente()"
+      (repetirFalhas)="tarefas.repetirFalhas()"
+    />
+  }
+
   <app-task-form
     class="lg:sticky lg:top-28 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:rounded-cartao"
-    (criada)="adicionar($event)"
+    [erro]="erroCriacao()"
+    [salvando]="tarefas.criando()"
+    (enviada)="adicionar($event)"
   />
 
-  <section class="flex min-w-0 flex-col gap-grade" aria-labelledby="lista-titulo">
+  <section
+    class="flex min-w-0 flex-col gap-grade"
+    aria-labelledby="lista-titulo"
+    [attr.aria-busy]="tarefas.carregando()"
+  >
     <h2 id="lista-titulo" class="text-xl">
       Tarefas
-      <span class="font-sans text-base font-normal text-texto-suave">
-        {{ visiveis().length }} de {{ tarefas.tarefas().length }}
-      </span>
+      @if (tarefas.carregada()) {
+        <span class="font-sans text-base font-normal text-texto-suave">
+          {{ visiveis().length }} de {{ tarefas.tarefas().length }}
+        </span>
+      }
     </h2>
 
-    <app-task-filter
-      [filtro]="filtro()"
-      [total]="tarefas.tarefas().length"
-      [contagemStatus]="tarefas.contagemStatus()"
-      [contagemPrazo]="tarefas.contagemPrazo()"
-      [etiquetas]="tarefas.etiquetas()"
-      (filtroAlterado)="alterarFiltro($event)"
-    />
+    @if (tarefas.carregada()) {
+      <app-task-filter
+        [filtro]="filtro()"
+        [total]="tarefas.tarefas().length"
+        [contagemStatus]="tarefas.contagemStatus()"
+        [contagemPrazo]="tarefas.contagemPrazo()"
+        [etiquetas]="tarefas.etiquetas()"
+        (filtroAlterado)="alterarFiltro($event)"
+      />
 
-    <ul class="grid gap-grade xl:grid-cols-2">
-      @for (tarefa of visiveis(); track tarefa.id) {
-        <li>
-          <app-task-card
-            class="h-full"
-            [tarefa]="tarefa"
-            (iniciada)="tarefas.iniciar($event)"
-            (conclusaoAlternada)="tarefas.alternarConclusao($event)"
-            (removida)="tarefas.remover($event)"
-            (detalhesAbertos)="abrirDetalhes($event)"
-            (etiquetaSelecionada)="filtrarPorEtiqueta($event)"
-          />
-        </li>
-      } @empty {
-        <li class="card text-center text-texto-suave xl:col-span-2">
-          {{
-            filtrando() ? 'Nenhuma tarefa corresponde aos filtros.' : 'Nenhuma tarefa cadastrada.'
-          }}
-        </li>
-      }
-    </ul>
+      <ul class="grid gap-grade xl:grid-cols-2">
+        @for (visao of visiveis(); track visao.tarefa.id) {
+          <li>
+            <app-task-card
+              class="h-full"
+              [visao]="visao"
+              [salvando]="tarefas.salvando(visao.tarefa.id)"
+              [falha]="tarefas.falhaDe(visao.tarefa.id)"
+              (iniciada)="tarefas.iniciar($event)"
+              (conclusaoAlternada)="tarefas.alternarConclusao($event)"
+              (removida)="remover($event)"
+              (reenvio)="tarefas.repetir($event)"
+              (detalhesAbertos)="abrirDetalhes($event)"
+              (etiquetaSelecionada)="filtrarPorEtiqueta($event)"
+            />
+          </li>
+        } @empty {
+          <li class="card text-center text-texto-suave xl:col-span-2">
+            {{
+              filtrando() ? 'Nenhuma tarefa corresponde aos filtros.' : 'Nenhuma tarefa cadastrada.'
+            }}
+          </li>
+        }
+      </ul>
+    } @else if (tarefas.erro(); as erro) {
+      <div class="card items-start border-l-4 border-l-erro" role="alert">
+        <p class="font-semibold">Não foi possível carregar as tarefas.</p>
+        <p class="text-sm text-texto-suave">{{ erro }}</p>
+        <button type="button" class="btn btn-secundario btn-sm" (click)="tarefas.tentarNovamente()">
+          Tentar novamente
+        </button>
+      </div>
+    } @else {
+      <div class="grid gap-grade xl:grid-cols-2" role="status">
+        <p class="sr-only">Carregando tarefas…</p>
+        @for (indice of [1, 2, 3, 4]; track indice) {
+          <div class="card h-40 animate-pulse bg-midia" aria-hidden="true"></div>
+        }
+      </div>
+    }
   </section>
 </main>

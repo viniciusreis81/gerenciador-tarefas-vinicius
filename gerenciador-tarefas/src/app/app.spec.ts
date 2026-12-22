@@ -1,14 +1,20 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { ErroApi } from './core/interceptors/erro-api';
+import { TarefasApi } from './features/tarefas/data/tarefas.api';
 import { App } from './app';
 import { routes } from './app.routes';
+import { TarefasApiFake } from '../testing/tarefas-api.fake';
 
 describe('App', () => {
+  let api: TarefasApiFake;
+
   beforeEach(async () => {
+    api = new TarefasApiFake();
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes)],
+      providers: [provideRouter(routes), { provide: TarefasApi, useValue: api }],
     }).compileComponents();
   });
 
@@ -53,6 +59,29 @@ describe('App', () => {
     await harness.navigateByUrl('/tarefas/tarefa-1');
     expect(titulos(harness.routeNativeElement as HTMLElement)).toEqual([
       'Simular lógica do robô no Quartus',
+    ]);
+  });
+
+  it('deve mostrar o erro de carga e recuperar com "Tentar novamente"', async () => {
+    api.erroListagem = new ErroApi('API fora do ar.');
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/tarefas');
+    const pagina = harness.routeNativeElement as HTMLElement;
+    expect(pagina.querySelector('[role="alert"]')?.textContent).toContain('API fora do ar.');
+    expect(pagina.querySelectorAll('app-task-card').length).toBe(0);
+
+    api.erroListagem = null;
+    pagina.querySelector<HTMLButtonElement>('[role="alert"] button')!.click();
+    harness.detectChanges();
+    expect(pagina.querySelectorAll('app-task-card').length).toBe(5);
+  });
+
+  it('deve carregar a tarefa ao abrir o detalhe direto pela URL', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/tarefas/tarefa-3');
+    expect(api.chamadasListar).toBe(1);
+    expect(titulos(harness.routeNativeElement as HTMLElement)).toEqual([
+      'Revisar lista de Controle Clássico',
     ]);
   });
 

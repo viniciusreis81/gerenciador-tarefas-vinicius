@@ -14,7 +14,23 @@
   </nav>
 </header>
 
-<main class="mx-auto flex max-w-leitura flex-col gap-grade px-gutter py-secao-sm">
+<main
+  class="mx-auto flex max-w-leitura flex-col gap-grade px-gutter py-secao-sm"
+  [attr.aria-busy]="tarefas.carregando()"
+>
+  @if (tarefas.carregada() || !saude.offline()) {
+    <app-status-api
+      [estado]="saude.estado()"
+      [mensagem]="saude.mensagem()"
+      [ultimaSincronizacao]="saude.ultimaSincronizacao()"
+      [possuiDados]="tarefas.carregada()"
+      [salvando]="tarefas.resumoSincronia().salvando"
+      [comFalha]="tarefas.resumoSincronia().comFalha"
+      (tentarNovamente)="tarefas.tentarNovamente()"
+      (repetirFalhas)="tarefas.repetirFalhas()"
+    />
+  }
+
   @if (detalhe(); as d) {
     <a
       routerLink="/tarefas"
@@ -45,6 +61,13 @@
           </span>
         </p>
       </header>
+
+      @if (tarefas.falhaDe(d.tarefa.id); as falha) {
+        <p class="flex flex-wrap items-center gap-2 text-sm" role="alert">
+          <span class="badge badge-erro">Não salva</span>
+          <span class="text-texto-suave">{{ falha }}</span>
+        </p>
+      }
 
       @if (d.tarefa.descricao) {
         <p class="max-w-prose">{{ d.tarefa.descricao }}</p>
@@ -91,25 +114,56 @@
       </dl>
 
       <footer class="flex flex-wrap gap-2 border-t border-borda pt-4">
-        @if (d.pendente) {
-          <button type="button" class="btn btn-secundario" (click)="tarefas.iniciar(d.tarefa.id)">
+        @let salvando = tarefas.salvando(d.tarefa.id);
+        @if (tarefas.falhaDe(d.tarefa.id)) {
+          <button
+            type="button"
+            class="btn btn-secundario"
+            [disabled]="salvando"
+            (click)="tarefas.repetir(d.tarefa.id)"
+          >
+            Reenviar alteração
+          </button>
+        } @else if (d.pendente) {
+          <button
+            type="button"
+            class="btn btn-secundario"
+            [disabled]="salvando"
+            (click)="tarefas.iniciar(d.tarefa.id)"
+          >
             Iniciar
           </button>
         }
         <button
           type="button"
           class="btn btn-primario"
+          [disabled]="salvando"
           (click)="tarefas.alternarConclusao(d.tarefa.id)"
         >
-          {{ d.concluida ? 'Reabrir tarefa' : 'Concluir tarefa' }}
+          {{ salvando ? 'Salvando…' : d.concluida ? 'Reabrir tarefa' : 'Concluir tarefa' }}
         </button>
         <app-delete-button
           class="ml-auto"
           [titulo]="d.tarefa.titulo"
+          [desabilitado]="salvando"
           (confirmado)="excluir(d.tarefa.id)"
         />
       </footer>
     </article>
+  } @else if (!tarefas.carregada() && tarefas.erro()) {
+    <section class="card items-start border-l-4 border-l-erro sm:p-cartao" role="alert">
+      <h1 class="text-2xl md:text-secao">Não foi possível carregar a tarefa</h1>
+      <p class="text-texto-suave">{{ tarefas.erro() }}</p>
+      <button type="button" class="btn btn-primario" (click)="tarefas.tentarNovamente()">
+        Tentar novamente
+      </button>
+    </section>
+  } @else if (!tarefas.carregada()) {
+    <section class="card sm:p-cartao" role="status">
+      <h1 class="sr-only">Carregando tarefa</h1>
+      <div class="h-8 w-2/3 animate-pulse rounded bg-midia" aria-hidden="true"></div>
+      <div class="h-24 animate-pulse rounded bg-midia" aria-hidden="true"></div>
+    </section>
   } @else {
     <section class="card items-start sm:p-cartao">
       <h1 class="text-2xl md:text-secao">Tarefa não encontrada</h1>

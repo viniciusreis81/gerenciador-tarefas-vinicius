@@ -12,7 +12,6 @@ import {
   viewChild,
 } from '@angular/core';
 
-/** Botão "Excluir" com confirmação inline: só emite `confirmado` após o segundo clique. */
 @Component({
   selector: 'app-delete-button',
   templateUrl: './delete-button.html',
@@ -22,6 +21,7 @@ import {
 export class DeleteButton {
   @Input({ required: true }) titulo!: string;
   @Input({ transform: booleanAttribute }) compacto = false;
+  @Input({ transform: booleanAttribute }) desabilitado = false;
   @Output() readonly confirmado = new EventEmitter<void>();
 
   private readonly injector = inject(Injector);
@@ -29,7 +29,6 @@ export class DeleteButton {
 
   protected readonly confirmando = signal(false);
 
-  /** Mantém o foco do teclado no botão que substitui o clicado. */
   protected definirConfirmacao(confirmando: boolean): void {
     this.confirmando.set(confirmando);
     afterNextRender(() => this.botaoEmFoco()?.nativeElement.focus(), { injector: this.injector });

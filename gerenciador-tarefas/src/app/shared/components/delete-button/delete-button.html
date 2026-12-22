@@ -3,6 +3,7 @@
     type="button"
     class="btn btn-perigo"
     [class.btn-sm]="compacto"
+    [disabled]="desabilitado"
     [attr.aria-label]="'Confirmar exclusão de ' + titulo"
     (click)="confirmado.emit()"
   >

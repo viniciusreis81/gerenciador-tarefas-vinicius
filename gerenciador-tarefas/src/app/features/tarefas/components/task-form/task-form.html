@@ -74,14 +74,18 @@
       </p>
     </div>
 
-    @if (erro(); as mensagem) {
+        @if (erro) {
       <p class="text-sm font-semibold text-erro-forte dark:text-erro" role="alert">
-        {{ mensagem }}
+        {{ erro }}
       </p>
     }
 
-    <button type="submit" class="btn btn-primario" [disabled]="!rascunho.titulo.trim()">
-      Adicionar tarefa
+    <button
+      type="submit"
+      class="btn btn-primario"
+      [disabled]="!rascunho.titulo.trim() || salvando"
+    >
+      {{ salvando ? 'Salvando…' : 'Adicionar tarefa' }}
     </button>
   </form>
 </section>
