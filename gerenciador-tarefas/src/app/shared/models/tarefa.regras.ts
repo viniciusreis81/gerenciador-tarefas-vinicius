@@ -100,6 +100,10 @@ function converterPrazo(prazo: PrazoEntrada): ResultadoOperacao<Date> {
     : sucesso(data);
 }
 
+export function prazoValido(texto: string): boolean {
+  return converterPrazo(texto).ok;
+}
+
 function converterInstante(texto: string, campo: string): ResultadoOperacao<Date> {
   const data = new Date(texto);
   return Number.isNaN(data.getTime())
