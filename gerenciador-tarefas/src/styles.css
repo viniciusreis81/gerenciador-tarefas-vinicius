@@ -2,7 +2,6 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Paleta da marca e de status: usada diretamente nas utilities (bg-primaria-500, text-erro-forte...). */
 @theme {
   --color-primaria-50: #eef7f6;
   --color-primaria-100: #d9edeb;
@@ -45,6 +44,9 @@
   --spacing-cartao: 2rem;
   --spacing-secao-sm: 3rem;
   --spacing-secao: 4rem;
+  --spacing-topo: var(--altura-topo);
+  --spacing-ancora: calc(var(--altura-topo) + var(--spacing-grade));
+  --spacing-painel-fixo: calc(100dvh - var(--altura-topo) - 2 * var(--spacing-grade));
 
   --container-conteudo: 1200px;
   --container-leitura: 1000px;
@@ -58,7 +60,6 @@
   --shadow-cartao-hover: 0 8px 15px rgb(0 0 0 / 0.1);
 }
 
-/* Tokens semânticos: trocam de valor com o tema, então um único nome serve para claro e escuro. */
 @theme inline {
   --color-fundo: var(--tema-fundo);
   --color-superficie: var(--tema-superficie);
@@ -70,6 +71,8 @@
   --color-acao: var(--tema-acao);
   --color-acao-forte: var(--tema-acao-forte);
   --color-sobre-acao: var(--tema-sobre-acao);
+  --color-erro-texto: var(--tema-erro-texto);
+  --color-erro-fundo: var(--tema-erro-fundo);
 }
 
 @layer base {
@@ -88,7 +91,8 @@
     --grafite-700: #2a2a2a;
     --grafite-800: #1e1e1e;
     --grafite-900: #121212;
-
+    
+    --altura-topo: 4rem;
     color-scheme: light;
     --tema-fundo: var(--neutro-50);
     --tema-superficie: var(--neutro-0);
@@ -100,6 +104,8 @@
     --tema-acao: var(--color-primaria-600);
     --tema-acao-forte: var(--color-primaria-700);
     --tema-sobre-acao: var(--neutro-0);
+    --tema-erro-texto: var(--color-erro-forte);
+    --tema-erro-fundo: var(--color-erro-claro);
   }
 
   .dark {
@@ -114,6 +120,8 @@
     --tema-acao: var(--color-primaria-400);
     --tema-acao-forte: var(--color-primaria-300);
     --tema-sobre-acao: var(--grafite-900);
+    --tema-erro-texto: var(--color-erro);
+    --tema-erro-fundo: color-mix(in oklab, var(--color-erro) 15%, transparent);
   }
 
   body {
@@ -137,7 +145,6 @@
   }
 }
 
-/* Componentes do design system: classe base + modificador, como na Semana 4. */
 @layer components {
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-botao border border-transparent px-4 py-2 text-sm font-semibold transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50;
@@ -164,7 +171,7 @@
   }
 
   .btn-perigo {
-    @apply border-erro/60 text-erro-forte hover:bg-erro-claro dark:text-erro dark:hover:bg-erro/15;
+        @apply border-erro/60 text-erro-texto hover:bg-erro-fundo;
   }
 
   .barra-topo {
@@ -189,6 +196,10 @@
 
   .badge {
     @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+
+  .badge-botao {
+    @apply cursor-pointer transition-shadow hover:ring-2 hover:ring-acao focus-visible:ring-2 focus-visible:ring-acao focus-visible:outline-none;
   }
 
   .badge-neutro {
