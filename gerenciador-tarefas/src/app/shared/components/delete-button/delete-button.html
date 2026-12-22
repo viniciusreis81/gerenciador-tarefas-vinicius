@@ -24,6 +24,7 @@
     type="button"
     class="btn btn-perigo"
     [class.btn-sm]="compacto"
+    [disabled]="desabilitado"
     [attr.aria-label]="'Excluir ' + titulo"
     (click)="definirConfirmacao(true)"
   >
