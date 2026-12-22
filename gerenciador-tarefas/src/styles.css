@@ -202,6 +202,14 @@
     @apply cursor-pointer transition-shadow hover:ring-2 hover:ring-acao focus-visible:ring-2 focus-visible:ring-acao focus-visible:outline-none;
   }
 
+    .seletor-tema {
+    @apply inline-flex items-center gap-0.5 rounded-botao border border-borda bg-superficie p-0.5;
+  }
+
+  .seletor-tema-opcao {
+    @apply inline-flex size-9 cursor-pointer items-center justify-center rounded-botao text-texto-suave transition-colors duration-200 hover:bg-midia hover:text-texto aria-pressed:bg-acao aria-pressed:text-sobre-acao aria-pressed:hover:bg-acao-forte;
+  }
+
   .badge-neutro {
     @apply bg-midia text-texto;
   }

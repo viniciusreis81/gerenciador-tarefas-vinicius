@@ -24,10 +24,9 @@
         try {
           tema = localStorage.getItem('tema');
         } catch {}
-        const escuro = tema
-          ? tema === 'escuro'
-          : matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.classList.toggle('dark', escuro);
+        const escuro =
+          tema === 'escuro' ||
+          (tema !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches);
       }
     </script>
   </head>
