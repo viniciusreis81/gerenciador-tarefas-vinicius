@@ -2,6 +2,7 @@ import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
+import { ComAlteracoesPendentes } from '../../../../core/guards/alteracoes-pendentes.guard';
 import { Header } from '../../../../core/layout/header/header';
 import { NotificacaoService } from '../../../../core/notificacoes/notificacao.service';
 import { NovaTarefa } from '../../../../shared/models/tarefa.model';
@@ -13,8 +14,9 @@ import { TarefasService } from '../../data/tarefas.service';
   imports: [Header, RouterLink, TaskForm],
   templateUrl: './tarefa-editar.html',
   styleUrl: './tarefa-editar.css',
+  host: { '(window:beforeunload)': 'avisarAntesDeFechar($event)' },
 })
-export class TarefaEditar {
+export class TarefaEditar implements ComAlteracoesPendentes {
   private readonly router = inject(Router);
   private readonly notificacoes = inject(NotificacaoService);
   private readonly formulario = viewChild(TaskForm);
@@ -33,6 +35,12 @@ export class TarefaEditar {
 
   possuiAlteracoesNaoSalvas(): boolean {
     return this.formulario()?.possuiAlteracoesNaoSalvas() ?? false;
+  }
+
+  protected avisarAntesDeFechar(evento: BeforeUnloadEvent): void {
+    if (this.possuiAlteracoesNaoSalvas()) {
+      evento.preventDefault();
+    }
   }
 
   protected async salvar(dados: NovaTarefa): Promise<void> {

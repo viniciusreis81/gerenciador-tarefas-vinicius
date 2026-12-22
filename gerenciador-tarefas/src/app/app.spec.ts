@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { ConfirmacaoService } from './core/confirmacao/confirmacao.service';
 import { ErroApi } from './core/interceptors/erro-api';
 import { TarefasApi } from './features/tarefas/data/tarefas.api';
 import { App } from './app';
@@ -9,12 +10,18 @@ import { TarefasApiFake } from '../testing/tarefas-api.fake';
 
 describe('App', () => {
   let api: TarefasApiFake;
+  const confirmar = vi.fn<(mensagem: string) => boolean>();
 
   beforeEach(async () => {
     api = new TarefasApiFake();
+    confirmar.mockReset();
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes), { provide: TarefasApi, useValue: api }],
+      providers: [
+        provideRouter(routes),
+        { provide: TarefasApi, useValue: api },
+        { provide: ConfirmacaoService, useValue: { confirmar } },
+      ],
     }).compileComponents();
   });
 
@@ -136,6 +143,38 @@ describe('App', () => {
 
     expect(api.ultimaAtualizacao?.titulo).toBe('Simular no ModelSim');
     expect(TestBed.inject(Router).url).toBe('/tarefas/tarefa-1');
+    expect(confirmar).not.toHaveBeenCalled();
+  });
+
+  it('deve pedir confirmação ao sair da edição com alterações não salvas', async () => {
+    const harness = await RouterTestingHarness.create();
+    const router = TestBed.inject(Router);
+    await harness.navigateByUrl('/tarefas/tarefa-1/editar');
+    const titulo = (harness.routeNativeElement as HTMLElement).querySelector<HTMLInputElement>(
+      '[formcontrolname="titulo"]',
+    )!;
+    titulo.value = 'Título que ainda não foi salvo';
+    titulo.dispatchEvent(new Event('input'));
+
+    confirmar.mockReturnValue(false);
+    await router.navigateByUrl('/tarefas');
+    expect(router.url).toBe('/tarefas/tarefa-1/editar');
+    expect(titulo.value).toBe('Título que ainda não foi salvo');
+
+    confirmar.mockReturnValue(true);
+    await router.navigateByUrl('/tarefas');
+    expect(router.url).toBe('/tarefas');
+    expect(confirmar).toHaveBeenCalledTimes(2);
+    expect(api.ultimaAtualizacao).toBeNull();
+  });
+
+  it('deve sair da edição sem perguntar quando nada mudou', async () => {
+    const harness = await RouterTestingHarness.create();
+    const router = TestBed.inject(Router);
+    await harness.navigateByUrl('/tarefas/tarefa-1/editar');
+    await router.navigateByUrl('/tarefas/tarefa-1');
+    expect(router.url).toBe('/tarefas/tarefa-1');
+    expect(confirmar).not.toHaveBeenCalled();
   });
 
   it('deve avisar quando a tarefa não existe', async () => {
