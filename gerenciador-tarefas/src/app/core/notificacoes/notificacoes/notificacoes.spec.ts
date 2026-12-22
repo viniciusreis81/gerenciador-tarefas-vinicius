@@ -17,4 +17,14 @@ describe('Notificacoes', () => {
     fixture.detectChanges();
     expect(elemento.querySelectorAll('li')).toHaveLength(0);
   });
+
+  it('anuncia as mensagens sem tirar o papel de lista da ol', () => {
+    const fixture = TestBed.createComponent(Notificacoes);
+    fixture.detectChanges();
+    const lista = (fixture.nativeElement as HTMLElement).querySelector('ol')!;
+
+    expect(lista.getAttribute('aria-live')).toBe('polite');
+    expect(lista.getAttribute('aria-label')).toBe('Notificações');
+    expect(lista.hasAttribute('role')).toBe(false);
+  });
 });
