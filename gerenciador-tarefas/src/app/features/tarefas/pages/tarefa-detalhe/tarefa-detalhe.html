@@ -129,6 +129,15 @@
         >
           {{ salvando ? 'Salvando…' : d.concluida ? 'Reabrir tarefa' : 'Concluir tarefa' }}
         </button>
+        
+        <a
+          [routerLink]="['/tarefas', d.tarefa.id, 'editar']"
+          queryParamsHandling="preserve"
+          class="btn btn-fantasma"
+        >
+          Editar
+        </a>
+        
         <app-delete-button
           class="ml-auto"
           [titulo]="d.tarefa.titulo"

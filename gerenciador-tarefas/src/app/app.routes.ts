@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { TarefaDetalhe } from './features/tarefas/pages/tarefa-detalhe/tarefa-detalhe';
+import { TarefaEditar } from './features/tarefas/pages/tarefa-editar/tarefa-editar';
 import { TarefasLista } from './features/tarefas/pages/tarefas-lista/tarefas-lista';
 
 export const routes: Routes = [
@@ -9,6 +10,11 @@ export const routes: Routes = [
     path: 'tarefas/:id',
     component: TarefaDetalhe,
     title: 'Detalhe da tarefa | Gerenciador de Tarefas',
+  },
+  {
+    path: 'tarefas/:id/editar',
+    component: TarefaEditar,
+    title: 'Editar tarefa | Gerenciador de Tarefas',
   },
   { path: '**', redirectTo: 'tarefas' },
 ];

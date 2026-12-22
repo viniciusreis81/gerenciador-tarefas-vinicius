@@ -121,6 +121,23 @@ describe('App', () => {
     ]);
   });
 
+  it('deve editar uma tarefa e voltar para o detalhe', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/tarefas/tarefa-1/editar');
+    const pagina = harness.routeNativeElement as HTMLElement;
+    expect(titulos(pagina)).toEqual(['Editar tarefa']);
+
+    const titulo = pagina.querySelector<HTMLInputElement>('[formcontrolname="titulo"]')!;
+    expect(titulo.value).toBe('Simular lógica do robô no Quartus');
+    titulo.value = 'Simular no ModelSim';
+    titulo.dispatchEvent(new Event('input'));
+    pagina.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    await harness.fixture.whenStable();
+
+    expect(api.ultimaAtualizacao?.titulo).toBe('Simular no ModelSim');
+    expect(TestBed.inject(Router).url).toBe('/tarefas/tarefa-1');
+  });
+
   it('deve avisar quando a tarefa não existe', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/tarefas/inexistente');
