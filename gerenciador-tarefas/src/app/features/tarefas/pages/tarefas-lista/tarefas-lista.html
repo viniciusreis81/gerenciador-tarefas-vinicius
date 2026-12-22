@@ -1,8 +1,15 @@
-<app-header [resumo]="tarefas.resumoUrgencia()" />
-
 <main
   class="mx-auto grid max-w-conteudo gap-grade px-gutter py-secao-sm lg:grid-cols-[minmax(0,22rem)_1fr] lg:items-start"
 >
+  <header class="flex flex-wrap items-end justify-between gap-x-grade gap-y-3 lg:col-span-2">
+    <hgroup>
+      <h1 class="text-2xl md:text-secao">Tarefas</h1>
+      <p class="text-sm text-texto-suave">Radar de Urgência por Prazo + Etiquetas</p>
+    </hgroup>
+    @if (tarefas.carregada()) {
+      <app-resumo-urgencia [resumo]="tarefas.resumoUrgencia()" />
+    }
+  </header>
   @if (tarefas.carregada() || !saude.offline()) {
     <app-status-api
       class="lg:col-span-2"
@@ -18,7 +25,7 @@
   }
 
   <app-task-form
-    class="lg:sticky lg:top-28 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:rounded-cartao"
+    class="lg:sticky lg:top-ancora lg:max-h-painel-fixo lg:overflow-y-auto lg:rounded-cartao"
     [erro]="erroCriacao()"
     [salvando]="tarefas.criando()"
     (enviada)="adicionar($event)"
@@ -30,7 +37,7 @@
     [attr.aria-busy]="tarefas.carregando()"
   >
     <h2 id="lista-titulo" class="text-xl">
-      Tarefas
+      Lista de tarefas
       @if (tarefas.carregada()) {
         <span class="font-sans text-base font-normal text-texto-suave">
           {{ visiveis().length }} de {{ tarefas.tarefas().length }}

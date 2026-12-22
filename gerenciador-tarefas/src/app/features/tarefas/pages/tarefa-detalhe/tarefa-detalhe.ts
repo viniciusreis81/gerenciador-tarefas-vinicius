@@ -5,7 +5,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { NotificacaoService } from '../../../../core/notificacoes/notificacao.service';
 import { SaudeApiService } from '../../../../core/saude-api/saude-api.service';
-import { ThemeToggle } from '../../../../core/tema/theme-toggle/theme-toggle';
 import { DeleteButton } from '../../../../shared/components/delete-button/delete-button';
 import { StatusApi } from '../../../../shared/components/status-api/status-api';
 import {
@@ -21,7 +20,7 @@ import { TarefasService } from '../../data/tarefas.service';
 
 @Component({
   selector: 'app-tarefa-detalhe',
-  imports: [DatePipe, DeleteButton, RouterLink, StatusApi, StatusPrazoPipe, ThemeToggle],
+  imports: [DatePipe, DeleteButton, RouterLink, StatusApi, StatusPrazoPipe],
   templateUrl: './tarefa-detalhe.html',
   styleUrl: './tarefa-detalhe.css',
 })

@@ -26,6 +26,34 @@ describe('App', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
+  it('deve ter um único header, com o nome do app como link e um h1 por página', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    const elemento = fixture.nativeElement as HTMLElement;
+
+    for (const url of ['/tarefas', '/tarefas/tarefa-1']) {
+      await router.navigateByUrl(url);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(elemento.querySelectorAll('app-header')).toHaveLength(1);
+      expect(elemento.querySelector('app-header a')?.textContent?.trim()).toBe(
+        'Gerenciador de Tarefas',
+      );
+      expect(elemento.querySelector('app-header h1')).toBeNull();
+      expect(elemento.querySelectorAll('h1')).toHaveLength(1);
+    }
+  });
+
+  it('deve mostrar o radar de urgência no topo da lista', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/tarefas');
+    const resumo = (harness.routeNativeElement as HTMLElement).querySelector(
+      'app-resumo-urgencia',
+    );
+    expect(resumo?.textContent).toContain('Atrasadas');
+    expect(resumo?.textContent).toContain('Vence hoje');
+  });
+
   it('deve redirecionar a raiz para /tarefas', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/');
@@ -36,7 +64,7 @@ describe('App', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/tarefas');
     const pagina = harness.routeNativeElement as HTMLElement;
-    expect(titulos(pagina)).toEqual(['Gerenciador de Tarefas']);
+    expect(titulos(pagina)).toEqual(['Tarefas']);
     expect(pagina.querySelectorAll('app-task-card').length).toBe(5);
   });
 
