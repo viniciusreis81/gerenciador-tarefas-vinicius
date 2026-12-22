@@ -38,11 +38,15 @@
       </p>
     }
     @case ('online') {
-      <p class="flex items-center gap-2 text-xs text-texto-suave">
+      <p class="flex flex-wrap items-center gap-2 text-xs text-texto-suave">
         <span class="size-2 rounded-full bg-sucesso" aria-hidden="true"></span>
         Sincronizado
         @if (ultimaSincronizacao(); as quando) {
           às <time [attr.datetime]="quando.toISOString()">{{ quando | date: 'HH:mm' }}</time>
+        }
+        @if (demonstracao()) {
+          <span class="badge badge-neutro">Modo demonstração</span>
+          <span>dados salvos só neste navegador</span>
         }
       </p>
     }

@@ -1,5 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { ErroApi } from '../interceptors/erro-api';
+import { environment } from '../../../environments/environment';
 
 export type EstadoSaudeApi = 'desconhecido' | 'sincronizando' | 'online' | 'offline';
 
@@ -18,6 +19,7 @@ export class SaudeApiService {
   readonly offline = computed(() => this.conexao() === 'offline');
   readonly mensagem = this.ultimoErro.asReadonly();
   readonly ultimaSincronizacao = this.ultimoSucesso.asReadonly();
+  readonly demonstracao = environment.apiDemo;
 
   iniciarRequisicao(): void {
     this.pendentes.update((quantidade) => quantidade + 1);

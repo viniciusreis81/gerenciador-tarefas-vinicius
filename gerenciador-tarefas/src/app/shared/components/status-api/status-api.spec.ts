@@ -28,6 +28,15 @@ describe('StatusApi', () => {
     expect(elemento.textContent).toContain('19:30');
   });
 
+  it('avisa o modo demonstração quando online', () => {
+    renderizar('online');
+    expect(elemento.textContent).not.toContain('Modo demonstração');
+
+    renderizar('online', { demonstracao: true });
+    expect(elemento.textContent).toContain('Modo demonstração');
+    expect(elemento.textContent).toContain('dados salvos só neste navegador');
+  });
+
   it('mostra que está sincronizando', () => {
     renderizar('sincronizando');
     expect(elemento.textContent).toContain('Sincronizando com a API');

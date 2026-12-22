@@ -16,6 +16,7 @@ export class StatusApi {
   readonly possuiDados = input(false);
   readonly salvando = input(0);
   readonly comFalha = input(0);
+  readonly demonstracao = input(false);
   readonly tentarNovamente = output();
   readonly repetirFalhas = output();
 
