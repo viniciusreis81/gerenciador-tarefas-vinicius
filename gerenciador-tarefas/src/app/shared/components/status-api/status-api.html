@@ -8,7 +8,11 @@
         <span class="size-2.5 shrink-0 rounded-full bg-erro" aria-hidden="true"></span>
         <div class="min-w-0 flex-1">
           <p class="text-sm font-semibold">
-            {{ possuiDados() ? 'Modo offline: exibindo os últimos dados carregados' : 'API indisponível' }}
+            {{
+              possuiDados()
+                ? 'Modo offline: exibindo os últimos dados carregados'
+                : 'API indisponível'
+            }}
           </p>
           <p class="text-sm text-texto-suave">
             {{ mensagem() ?? 'Não foi possível falar com a API.' }}
@@ -26,7 +30,11 @@
     @case ('sincronizando') {
       <p class="flex items-center gap-2 text-xs text-texto-suave">
         <span class="size-2 animate-pulse rounded-full bg-alerta" aria-hidden="true"></span>
-        Sincronizando com a API…
+        @if (salvando()) {
+          Salvando {{ alteracoes(salvando()) }}…
+        } @else {
+          Sincronizando com a API…
+        }
       </p>
     }
     @case ('online') {
@@ -40,3 +48,17 @@
     }
   }
 </div>
+
+@if (comFalha()) {
+  <div class="card flex-row flex-wrap items-center gap-3 border-l-4 border-l-alerta px-4 py-3">
+    <p class="min-w-0 flex-1 text-sm text-texto-suave">
+      <span class="font-semibold text-texto">
+        {{ alteracoes(comFalha()) }} não {{ comFalha() === 1 ? 'salva' : 'salvas' }}.
+      </span>
+      As tarefas afetadas estão marcadas na lista.
+    </p>
+    <button type="button" class="btn btn-secundario btn-sm" (click)="repetirFalhas.emit()">
+      Reenviar {{ comFalha() === 1 ? 'alteração' : 'alterações' }}
+    </button>
+  </div>
+}

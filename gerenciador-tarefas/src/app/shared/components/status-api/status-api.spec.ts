@@ -52,4 +52,18 @@ describe('StatusApi', () => {
     expect(elemento.textContent).toContain('Modo offline: exibindo os últimos dados carregados');
     expect(elemento.textContent).toContain('18:05');
   });
+    it('mostra quantas alterações não foram salvas e emite o reenvio', () => {
+    const reenvios = vi.fn();
+    fixture.componentInstance.repetirFalhas.subscribe(reenvios);
+    renderizar('online', { comFalha: 2 });
+
+    expect(elemento.textContent).toContain('2 alterações não salvas.');
+    elemento.querySelector<HTMLButtonElement>('button')!.click();
+    expect(reenvios).toHaveBeenCalledTimes(1);
+  });
+
+  it('mostra quantas alterações estão sendo salvas', () => {
+    renderizar('sincronizando', { salvando: 1 });
+    expect(elemento.textContent).toContain('Salvando 1 alteração…');
+  });
 });
