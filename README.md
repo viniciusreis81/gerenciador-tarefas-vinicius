@@ -1,204 +1,303 @@
-# Gerenciador de Tarefas v1 · Semana 5 (Angular Pt.1)
+# Gerenciador de Tarefas v2 · Semana 6 (Angular Pt.2)
 
 > ### 🔗 Aplicação publicada
+>
 > **https://gerenciador-tarefas-vinicius.vercel.app**
 >
-> Rotas diretas: [`/tarefas`](https://gerenciador-tarefas-vinicius.vercel.app/tarefas) ·
-> [`/tarefas/simular-logica-do-robo-no-quartus`](https://gerenciador-tarefas-vinicius.vercel.app/tarefas/tarefa-1)
+> O site publicado roda em **modo demonstração**: a API é simulada dentro do navegador e os dados
+> ficam salvos só nele (veja [Deploy](#deploy)). A versão completa, com o **JSON Server**, roda
+> localmente com `npm run dev` (veja [Como rodar](#como-rodar)).
 
+Capacitação Desktop da Asimov Jr. · Vinícius Reis
 
-Capacitação Desktop da Asimov Jr. · Vinícius Reis 
+A **v1 (Semana 5)** criou o gerenciador com tarefas em memória, rotas, filtros na URL e o
+Radar de Urgência. A **v2** evolui essa base com **serviços, formulários reativos e consumo de API**:
+as tarefas agora vêm de um JSON Server via `HttpClient`, podem ser editadas e sobrevivem ao F5.
 
 ---
 
 ## Objetivos
 
-Construir a primeira versão do Gerenciador de Tarefas em **Angular 22 (standalone)** com
-**Tailwind CSS 4**, reaproveitando a modelagem da Semana 3 e o design system da Semana 4.
+- Separar o app em camadas (`core`, `features`, `shared`) com limites de dependência claros.
+- Trocar os dados em memória por uma **API REST** (JSON Server) acessada pelo `HttpClient`, com
+  tratamento de erro, estado de carregamento e nova tentativa.
+- Criar e **editar** tarefas com um **formulário reativo** validado e acessível.
+- Proteger a edição contra perda de dados com um **guard** `canDeactivate`.
+- Carregar as páginas sob demanda (**lazy loading**) e oferecer **tema claro, escuro e do sistema**.
 
-- Dados iniciais **em memória** (5 tarefas de exemplo com datas relativas a hoje).
-- Navegação por rotas: lista em `/tarefas` e detalhe em `/tarefas/:id`.
-- Filtro da lista **persistido nos query params** da URL (ex.: `/tarefas?status=PENDENTE&etiqueta=UNIFEI`)
-  e restauração da posição de rolagem ao voltar pelo navegador.
-- Tema claro/escuro com os tokens do design system.
+### Visão única: Radar de Urgência + Saúde e Sincronia da API
 
-### Visão única: Radar de Urgência por Prazo + Etiquetas
+A v1 mostrava **o que exige atenção primeiro** (atrasadas, vencendo hoje…). A v2 soma a isso **o
+estado da conexão com a API e de cada alteração**, para o usuário nunca perder de vista se o que
+está na tela já foi salvo.
 
-Destacar visualmente e no fluxo da aplicação **o que exige atenção primeiro**:
+| Onde                     | O que mostra                                                                                      | No código                                        |
+| ------------------------ | ------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Cabeçalho da lista       | Radar com as tarefas **em aberto** por urgência (atrasadas, vencem hoje, no prazo, sem prazo)     | `features/tarefas/components/resumo-urgencia/`   |
+| Painel de sincronia      | "Sincronizado às HH:mm", "Sincronizando com a API…" e "Salvando N alterações…"                    | `shared/components/status-api/`                  |
+| Painel em caso de falha  | "API indisponível" ou "Modo offline: exibindo os últimos dados carregados" + **Tentar novamente** | `shared/components/status-api/`                  |
+| Contador de pendências   | "N alterações não salvas" + **Reenviar alterações** (todas de uma vez)                            | `shared/components/status-api/`                  |
+| Card da tarefa           | Selo **"Não salva"** com o motivo, botão **Reenviar** e selo "Salvando…" enquanto envia           | `features/tarefas/components/task-card/`         |
+| Carga inicial            | Esqueleto de carregamento; se falhar, mensagem de erro + **Tentar novamente**                     | `features/tarefas/pages/tarefas-lista/`          |
+| Borda, texto e ordenação | Herdados da v1: cor por urgência, "Atrasada há 2 dias", atrasadas primeiro                        | `shared/models/tarefa.regras.ts`, `status-prazo` |
 
-| Onde           | O que faz                                                                                | No código                                         |
-| -------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Borda do card  | Vermelha (atrasada), amarela (vence hoje), verde (no prazo), cinza (sem prazo)           | `BORDA_PRAZO` em `models/tarefa.apresentacao.ts`  |
-| Texto do prazo | "Atrasada há 2 dias", "Vence hoje", "Vence amanhã", "Concluída com atraso"…              | `pipes/status-prazo.pipe.ts`                      |
-| Cabeçalho      | Resumo das tarefas **em aberto** por urgência                                            | `components/header/`                              |
-| Ordenação      | Abertas antes das concluídas → atrasadas → vencem hoje → prazo mais próximo → prioridade | `ordenarPorUrgencia` em `models/tarefa.regras.ts` |
-| Filtros        | Por status, urgência e etiqueta, com contadores                                          | `components/task-filter/`                         |
-| Etiquetas      | Clicar em `#etiqueta` no card filtra a lista por ela                                     | `components/task-card/`                           |
+De onde vêm esses estados:
 
-A regra central é `calcularStatusPrazo` (`models/tarefa.regras.ts`): tarefas concluídas são
-avaliadas pela data de conclusão, não pela data de hoje.
+- O **interceptor HTTP** (`core/interceptors/api-error.interceptor.ts`) avisa o
+  `SaudeApiService` (`core/saude-api/`) a cada requisição que começa, termina, dá certo ou falha.
+- O **`TarefasService`** guarda quais tarefas estão sendo salvas e quais falharam (com a operação
+  que falhou), para poder reenviar depois.
+- O salvamento é **pessimista**: a tela só muda depois que a API confirma. Se a API cair no meio, a
+  lista continua visível com os últimos dados e a tarefa afetada fica marcada.
 
 ---
 
 ## Requisitos mínimos
 
-- [x] **Projeto Angular standalone** criado com o Angular CLI.
-- [x] **Modelagem da Semana 3 adaptada** em `models/`: tipos (`tarefa.model.ts`), regras puras e
-      imutáveis que retornam `ResultadoOperacao<T>` (`tarefa.regras.ts`), textos e cores de
-      apresentação (`tarefa.apresentacao.ts`) e dados iniciais (`tarefas-iniciais.ts`).
-- [x] **Componentes reutilizáveis** (`components/`) com comunicação via `@Input` / `@Output`:
-
-  | Componente      | `@Input`                                                          | `@Output`                                                                              |
-  | --------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-  | `header`        | `resumo`                                                          | —                                                                                      |
-  | `task-form`     | —                                                                 | `criada`                                                                               |
-  | `task-filter`   | `filtro`, `total`, `contagemStatus`, `contagemPrazo`, `etiquetas` | `filtroAlterado`                                                                       |
-  | `task-card`     | `tarefa`                                                          | `iniciada`, `conclusaoAlternada`, `removida`, `detalhesAbertos`, `etiquetaSelecionada` |
-  | `delete-button` | `titulo`, `compacto`                                              | `confirmado`                                                                           |
-  | `theme-toggle`  | —                                                                 | —                                                                                      |
-
-- [x] **Os 4 tipos de data binding**:
-  - Interpolação: `{{ tarefa.titulo }}`, contador `{{ rascunho.titulo.length }}/{{ tituloMax }}`.
-  - Property binding: `[checked]`, `[class]`, `[disabled]`, `[maxLength]`, `[attr.aria-pressed]`.
-  - Event binding: `(click)`, `(change)`, `(ngSubmit)`, `(input)`.
-  - Two-way binding: `[(ngModel)]` em todos os campos do `task-form`.
-- [x] **Control flow nativo**: `@if` / `@else`, `@for` com `track` e `@empty`.
-- [x] **Pipes**: `DatePipe` (datas no card e no detalhe) e o pipe customizado `statusPrazo`.
-- [x] **Rotas** (`app.routes.ts`):
-
-  | Rota           | Página                                             |
-  | -------------- | -------------------------------------------------- |
-  | `/`            | redireciona para `/tarefas`                        |
-  | `/tarefas`     | `pages/tarefas-lista`: formulário, filtros e lista |
-  | `/tarefas/:id` | `pages/tarefa-detalhe`: detalhes e ações da tarefa |
-  | qualquer outra | redireciona para `/tarefas`                        |
-
-- [x] **Ações sobre as tarefas**: criar, iniciar (`iniciarTarefa`, só para pendentes), concluir/reabrir
-      e excluir, na lista e no detalhe.
-- [x] **Serviços com injeção de dependência**: `TarefasService` (lista compartilhada entre as
-      páginas) e `TemaService` (tema claro/escuro).
+- [x] **Componente novo** (obrigatório): `StatusApi`, `Notificacoes`, `ResumoUrgencia` e a página
+      `TarefaEditar` foram criados nesta semana.
+- [x] **Lógica de dados em services com injeção de dependência**: `TarefasService` (estado e regras
+      de uso) e `TarefasApi` (HTTP), além de `NotificacaoService`, `SaudeApiService`, `TemaService` e
+      `ConfirmacaoService`, todos com `inject()`.
+- [x] **Formulário reativo com validações e mensagens de erro**: `task-form` com
+      `NonNullableFormBuilder` e validadores próprios em `shared/forms/validadores.ts`:
+  - Título obrigatório, entre 3 e 60 caracteres (ignorando espaços nas pontas), com contador e
+    mensagens como "O título precisa de pelo menos 3 caracteres (falta 1)".
+  - Prazo validado como data que existe no calendário, reaproveitando a mesma regra do modelo.
+  - Erros só aparecem depois de mexer no campo ou tentar enviar; ao enviar inválido, o foco vai para
+    o primeiro campo com erro.
+  - Acessibilidade por campo: `aria-invalid`, `aria-describedby` (ajuda + erro) e rótulos "(opcional)".
+- [x] **Consumo de API via `HttpClient`** (JSON Server) com tratamento de erro e carregamento:
+  - `provideHttpClient(withFetch(), withInterceptors([...]))` em `app.config.ts`.
+  - Interceptor com **tempo limite de 5 s** e mensagens em português por tipo de erro (sem conexão,
+    404, erro 5xx, tempo esgotado).
+  - Leituras (`GET`) tentam de novo até 2 vezes em falhas temporárias; escritas não repetem sozinhas.
+- [x] **Estado com Signals**: `signal`, `computed` e `effect` nos services; `toSignal` para os
+      parâmetros de rota, os query params e os eventos do formulário.
+- [x] **Guard de rota**: `alteracoesPendentesGuard` (`canDeactivate`) na edição.
 
 ## Desafios bônus
 
-- [x] **Pipe customizado**: `statusPrazo` transforma a tarefa em texto de urgência legível.
-- [x] **Filtro por status**: Todas, Pendentes, Em andamento e Concluídas, com contadores.
-- [x] **Estado com Signals**: `signal`, `computed` e `toSignal` no `TarefasService` e nas páginas.
+- [x] **Lazy loading de rotas**: `loadChildren` para a feature de tarefas e `loadComponent` para
+      cada página. O pacote inicial caiu de cerca de 387 kB para 301 kB.
+- [x] **Interceptor HTTP**: tempo limite, tradução de erros e alimentação do painel de saúde.
+- [x] **Tema claro / escuro / sistema**: o modo "sistema" acompanha o sistema operacional ao vivo.
 
-## Extras
+## Pontos de atenção
 
-- Confirmação **inline** antes de excluir ("Confirmar exclusão" / "Cancelar"), sem `window.confirm()`,
-  com o foco do teclado preservado.
-- Aviso temporário "Tarefa criada" (`role="status"`), que avisa também quando a nova tarefa está
-  oculta pelos filtros.
-- Tema claro/escuro salvo na chave `"tema"` do `localStorage` (`"claro"` / `"escuro"`), com
-  preferência do sistema como padrão e aplicado antes do Angular carregar (sem "flash" branco).
-- Acessibilidade: um único `<h1>` por página, foco visível com contraste mínimo de 3:1, textos com
-  contraste AA e rótulos para leitores de tela.
-- 7 testes automatizados (`app.spec.ts`) cobrindo rotas, lista, detalhe, tarefa inexistente e
-  filtro pela URL.
+- **Componentes sem regra de negócio**: as regras ficam em `shared/models/tarefa.regras.ts` (funções
+  puras) e no `TarefasService`. Os cards recebem a `VisaoTarefa` já calculada e só emitem eventos.
+- **Subscriptions sem vazamento de memória**:
+  - O único `subscribe` manual é de uma requisição HTTP, que termina sozinha.
+  - Escritas usam `firstValueFrom`, que também termina após a resposta.
+  - `toSignal` e `effect` são desfeitos automaticamente com o componente.
+  - Timers das notificações e o listener do tema são removidos no `DestroyRef`.
+- **Acessibilidade**: um `<h1>` por página, foco visível, `aria-live` nas notificações e no painel
+  de sincronia, `role="alert"` nos erros e `aria-busy` durante o salvamento. Varredura com axe-core
+  sem violações nos temas claro e escuro.
 
-> **Limites da v1:** não há edição de tarefa nem persistência. As tarefas ficam em memória e
-> voltam aos 5 exemplos ao recarregar a página. Isso entra na Semana 6, com formulários reativos e API.
+---
+
+## Arquitetura
+
+### Camadas e limites de dependência
+
+| Camada      | O que guarda                                                                                                        | Pode importar     |
+| ----------- | ------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| `core/`     | Infraestrutura usada pelo app todo: layout, tema, interceptor, saúde da API, notificações, guard, modo demonstração | só `core`         |
+| `shared/`   | Modelos, regras puras, pipes, validadores e componentes reaproveitáveis                                             | `core`            |
+| `features/` | Tudo da funcionalidade de tarefas: páginas, componentes, `TarefasApi` e `TarefasService`                            | `core` e `shared` |
+
+Não há imports circulares, e `core`/`shared` não importam nada de `features`.
+
+### Rotas (com lazy loading)
+
+O `app.routes.ts` não conhece as páginas: ele aponta para `features/tarefas/tarefas.routes.ts`, que
+carrega cada página em um arquivo separado (chunk) só quando ela é aberta. Depois da primeira tela,
+o `withPreloading(PreloadAllModules)` baixa as outras em segundo plano.
+
+| Rota                  | Página                                                                   |
+| --------------------- | ------------------------------------------------------------------------ |
+| `/`                   | redireciona para `/tarefas`                                              |
+| `/tarefas`            | `tarefas-lista`: radar, painel de sincronia, formulário, filtros e lista |
+| `/tarefas/:id`        | `tarefa-detalhe`: detalhes, ações e link para editar                     |
+| `/tarefas/:id/editar` | `tarefa-editar`: formulário preenchido + guard `canDeactivate`           |
+| qualquer outra        | redireciona para `/tarefas`                                              |
+
+O filtro da lista continua salvo nos query params (ex.: `/tarefas?status=PENDENTE&prazo=ATRASADA`).
+
+---
+
+## Camada HTTP e dados
+
+### Environments
+
+| Arquivo                                       | Usado em                       | `apiUrl`                        | `apiDemo` |
+| --------------------------------------------- | ------------------------------ | ------------------------------- | --------- |
+| `src/environments/environment.development.ts` | `ng serve` / `npm run dev`     | `http://localhost:3000/tarefas` | `false`   |
+| `src/environments/environment.ts`             | `ng build` (produção / Vercel) | `http://localhost:3000/tarefas` | `true`    |
+
+A troca entre os dois é feita pelo `fileReplacements` do `angular.json`.
+
+### `db.seed.json` × `db.json`
+
+- **`db.seed.json`** (versionado): as 6 tarefas de exemplo, com datas **relativas** (`prazoEmDias`,
+  `criadaHaDias`…), para o radar sempre ter uma atrasada, uma vencendo hoje etc.
+- **`db.json`** (ignorado pelo Git): o "banco" que o JSON Server lê e grava. É gerado a partir do
+  seed por `scripts/gerar-db.mjs`, que converte as datas relativas em datas reais do dia.
+
+### `TarefaDto` e datas locais (sem bug do UTC)
+
+A API trafega texto; o app trabalha com `Date`. A conversão fica em `shared/models/tarefa.regras.ts`
+(`deDto` / `paraDto`), com o formato da API descrito em `TarefaDto` (`null` no lugar de campos vazios).
+
+- O **prazo** é uma data de calendário: é lido e gravado como `AAAA-MM-DD` no **horário local**
+  (`formatarDataLocal`). Assim, um prazo para o dia 24 nunca vira dia 23 em fusos negativos, como
+  acontece com `new Date('2026-12-24')` ou `toISOString()`.
+- **`criadaEm`** e **`concluidaEm`** são instantes e usam ISO com fuso.
+- Os testes passam em UTC−11, UTC−3 e UTC+14.
+- Dados inválidos vindos da API viram um erro claro em vez de quebrar a tela.
+
+### `TarefasApi` e `TarefasService`
+
+- **`TarefasApi`** (`features/tarefas/data/tarefas.api.ts`): só HTTP. `listar`, `buscarPorId`,
+  `criar` (POST sem id, a API gera), `atualizar` (PUT) e `remover` (DELETE), convertendo DTO ↔ `Tarefa`.
+- **`TarefasService`** (`features/tarefas/data/tarefas.service.ts`): estado e casos de uso.
+  - Guarda a lista em signals e expõe `carregando`, `erro`, contagens, radar e etiquetas.
+  - Aplica as regras antes de enviar (ex.: só tarefas pendentes podem ser iniciadas).
+  - Controla quais tarefas estão salvando e quais falharam, com reenvio individual ou em lote.
+  - Um 404 ao excluir conta como sucesso; um 404 ao atualizar retira a tarefa da lista e avisa.
+
+### Notificações
+
+O `NotificacaoService` substitui o aviso local da v1: mostra no máximo 3 mensagens, com sucesso e
+informação sumindo em 4 s e erros em 7 s, em uma região `aria-live` lida por leitores de tela.
+
+---
+
+## Formulário reativo, edição e guard
+
+O mesmo `task-form` serve para **criar** (na lista) e **editar** (em `/tarefas/:id/editar`).
+
+- Na edição, os campos vêm preenchidos com a tarefa (prazo em `AAAA-MM-DD`, etiquetas separadas por
+  vírgula) e o botão vira **Salvar alterações**, com **Cancelar** ao lado.
+- O formulário expõe `possuiAlteracoesNaoSalvas()`, que usa o `dirty` do Reactive Forms.
+- O **guard `canDeactivate`** (`core/guards/alteracoes-pendentes.guard.ts`) só pergunta quando há
+  alteração não salva: "Você tem alterações não salvas nesta tarefa. Sair agora e descartá-las?".
+  Sem alterações, ou depois de salvar, a navegação segue direto.
+- A pergunta passa pelo `ConfirmacaoService` (que usa o `confirm` nativo, acessível por teclado e
+  leitor de tela) para poder ser trocada por uma versão falsa nos testes.
+- Recarregar ou fechar a aba com alterações também gera o aviso do navegador (`beforeunload`).
+
+---
+
+## Tema claro, escuro e do sistema
+
+- Três botões no cabeçalho (☀️ claro, 🌙 escuro, 🖥️ sistema), em um grupo com `aria-pressed`.
+- O modo **sistema** usa `matchMedia('(prefers-color-scheme: dark)')` e escuta mudanças ao vivo. O
+  listener é removido no `DestroyRef` (um teste confere que ele volta a zero).
+- A escolha fica na chave `"tema"` do `localStorage` (`"claro"`, `"escuro"` ou `"sistema"`) e um
+  script no `index.html` aplica a classe `.dark` **antes** do Angular carregar, sem "flash" branco.
+- As cores vêm dos **tokens do Tailwind CSS 4** em `styles.css`: paleta no `@theme` e tokens
+  semânticos (`fundo`, `texto`, `acao`, `erro-texto`…) que trocam de valor dentro de `.dark`, com a
+  variante `@custom-variant dark`.
 
 ---
 
 ## Como rodar
 
-Pré-requisitos: **Node.js 22.22.3+, 24.15+ ou 26+** (exigência do Angular 22) e **Angular CLI** (`npm install -g @angular/cli`).
+Pré-requisito: **Node.js 22.22.3+, 24.15+ ou 26+** (exigência do Angular 22).
 
 ```bash
 cd gerenciador-tarefas
 npm install
-ng serve                 # http://localhost:4200
+npm run dev
 ```
 
-Outros comandos:
+- `cd gerenciador-tarefas`: entra na pasta do projeto Angular.
+- `npm install`: instala as dependências listadas no `package.json` (Angular, JSON Server, Vitest…).
+- `npm run dev`: sobe **a API e o app juntos** com o `concurrently`. A API fica em
+  `http://localhost:3000/tarefas` e o app em `http://localhost:4200`. Os logs aparecem com os
+  prefixos `[api]` e `[app]`; `--kill-others` faz um parar quando o outro para.
 
-```bash
-ng test --watch=false    # testes (Vitest)
-npm run build            # build de produção em dist/gerenciador-tarefas/browser
-```
+
+> Para voltar o modo demonstração às tarefas iniciais: DevTools (F12) → **Aplicativo** →
+> **Armazenamento local** → apagar a chave `tarefas-demo`.
+
+---
+
+## Testes
+
+**113 testes em 17 arquivos** (Vitest pelo `ng test`), cobrindo:
+
+- regras e conversão de datas (`tarefa.regras.spec.ts`) e validadores do formulário;
+- `TarefasApi` (CRUD, nova tentativa, DTO inválido) e `TarefasService` (carga, salvamento, falhas,
+  reenvio, 404), usando uma API falsa em `src/testing/` (fora do build);
+- interceptor de erros, saúde da API, notificações, painel de sincronia e modo demonstração;
+- formulário reativo (criação, edição, mensagens, foco, `aria-*`), guard `canDeactivate`;
+- tema (modo sistema, persistência e remoção do listener) e seletor de tema;
+- rotas lazy, navegação e fluxo de edição de ponta a ponta (`app.spec.ts`, `app.routes.spec.ts`).
+
+---
 
 ## Estrutura de pastas
 
 ```
 gerenciador-tarefas-vinicius/
-└── gerenciador-tarefas/
-    ├── public/
-    ├── src/
-    │   ├── app/
-    │   │   ├── components/
-    │   │   │   ├── delete-button/      # excluir com confirmação inline
-    │   │   │   ├── header/             # <h1>, resumo de urgência e tema
-    │   │   │   ├── task-card/          # card com radar de prazo e etiquetas
-    │   │   │   ├── task-filter/        # busca e filtros com contadores
-    │   │   │   ├── task-form/          # criação de tarefa com ngModel
-    │   │   │   └── theme-toggle/       # botão de tema claro/escuro
-    │   │   ├── models/
-    │   │   │   ├── tarefa.apresentacao.ts
-    │   │   │   ├── tarefa.model.ts
-    │   │   │   ├── tarefa.regras.ts
-    │   │   │   └── tarefas-iniciais.ts
-    │   │   ├── pages/
-    │   │   │   ├── tarefa-detalhe/     # /tarefas/:id
-    │   │   │   └── tarefas-lista/      # /tarefas
-    │   │   ├── pipes/
-    │   │   │   └── status-prazo.pipe.ts
-    │   │   ├── services/
-    │   │   │   ├── tarefas.service.ts
-    │   │   │   └── tema.service.ts
-    │   │   ├── app.config.ts
-    │   │   ├── app.css
-    │   │   ├── app.html
-    │   │   ├── app.routes.ts
-    │   │   ├── app.spec.ts
-    │   │   └── app.ts
-    │   ├── index.html
-    │   ├── main.ts
-    │   └── styles.css              # tokens e componentes do design system
-    ├── angular.json
-    ├── package.json
-    ├── README.md
-    ├── tsconfig.app.json
-    ├── tsconfig.json
-    ├── tsconfig.spec.json
-    └── vercel.json
+├── gerenciador-tarefas/
+│   ├── public/
+│   ├── scripts/
+│   │   └── gerar-db.mjs                # db.seed.json -> db.json com datas de hoje
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── core/
+│   │   │   │   ├── confirmacao/        # ConfirmacaoService (confirm nativo)
+│   │   │   │   ├── demo/               # API simulada no navegador (deploy)
+│   │   │   │   ├── guards/             # alteracoesPendentesGuard (canDeactivate)
+│   │   │   │   ├── interceptors/       # tempo limite, erros e ErroApi
+│   │   │   │   ├── layout/header/      # cabeçalho com espaços de conteúdo
+│   │   │   │   ├── notificacoes/       # NotificacaoService + região aria-live
+│   │   │   │   ├── saude-api/          # SaudeApiService
+│   │   │   │   └── tema/               # TemaService + seletor de tema
+│   │   │   ├── features/tarefas/
+│   │   │   │   ├── components/         # resumo-urgencia, task-card, task-filter, task-form
+│   │   │   │   ├── data/               # TarefasApi e TarefasService
+│   │   │   │   ├── pages/              # tarefas-lista, tarefa-detalhe, tarefa-editar
+│   │   │   │   └── tarefas.routes.ts   # rotas com loadComponent
+│   │   │   ├── shared/
+│   │   │   │   ├── components/         # delete-button, status-api
+│   │   │   │   ├── forms/              # validadores do formulário
+│   │   │   │   ├── models/             # tipos, TarefaDto, regras e apresentação
+│   │   │   │   └── pipes/              # statusPrazo
+│   │   │   ├── app.config.ts           # HttpClient, interceptors e router
+│   │   │   ├── app.routes.ts           # redirecionamentos + loadChildren
+│   │   │   └── app.ts
+│   │   ├── environments/               # development (API real) e produção (demonstração)
+│   │   ├── testing/                    # API falsa usada só nos testes
+│   │   ├── index.html                  # script do tema antes do Angular
+│   │   ├── main.ts
+│   │   └── styles.css                  # tokens e componentes do design system
+│   ├── angular.json
+│   ├── db.seed.json                    # tarefas de exemplo (versionado)
+│   ├── package.json
+│   └── vercel.json                     # build e regra de SPA para o deploy
+├── .gitignore
+└── README.md
 ```
-
-Cada componente e página tem `.ts`, `.html` e `.css`. Os `.css` ficam vazios de propósito: toda a
-estilização vem do Tailwind e dos tokens e componentes centralizados em `src/styles.css`, sem duplicar
-cores nem regras.
 
 ---
 
-## Dificuldades
+## Dificuldades e aprendizados
 
-- **Migrar o design system do Tailwind 3 para o 4.** Os tokens saíram do `tailwind.config.js` e foram
-  para o `@theme` do `styles.css`, organizados em duas camadas: a paleta, com cada hexadecimal
-  declarado uma única vez, e os tokens semânticos (`fundo`, `texto`, `acao`…), que trocam de valor
-  sozinhos no modo escuro.
-- **Nomes de arquivo e maiúsculas no Git.** Renomear `tarefa.model.ts` para `Tarefa.model.ts` no
-  Windows não é percebido pelo Git e quebraria o build no Linux. A solução foi padronizar tudo em
-  minúsculas (`kebab-case`) e reindexar com `git rm --cached`.
-- **Manter o escopo enxuto da v1.** Resistir a adiantar edição e persistência, e remover funções sem
-  uso para não deixar código morto.
-- **Responsabilidade única.** O estado saiu do `App` para o `TarefasService` e a lógica de tema saiu
-  do header para o `TemaService`, deixando os componentes só com apresentação e eventos.
-- **Sincronizar o filtro com a URL.** A URL virou a única fonte do estado do filtro, para que ele
-  sobreviva à navegação entre lista e detalhe sem uma cópia em signal que pudesse ficar dessincronizada.
-- **Detalhes de layout e acessibilidade.** O cabeçalho fixo não funcionava porque o `sticky` estava
-  dentro do elemento do componente. Também foi preciso corrigir o contraste do anel de foco e de
-  estados esmaecidos para atingir o mínimo do WCAG.
-- **HTML semântico.** Revisar cada template para garantir tags fechadas, um único `<h1>` por página e
-  hierarquia h1 → h2 → h3.
-
-## Produtividade e fechamento
-
-A produtividade foi muito boa e o projeto foi finalizado com tranquilidade. Três fatores ajudaram
-muito: o **reaproveitamento das bases anteriores** (modelagem e regras da Semana 3, tokens do design
-system da Semana 4), a **divisão em etapas pequenas** (design system → modelagem → componentes →
-páginas e rotas → melhorias), cada uma revisada e commitada separadamente, e a **organização das
-pastas por responsabilidade**, que deixou cada mudança localizada.
+- **Datas e fuso horário.** Converter `"2026-12-24"` com `new Date()` gera meia-noite em UTC, que no
+  Brasil ainda é dia 23. A solução foi tratar prazo como data local e testar em fusos extremos.
+- **JSON Server gera o próprio id.** O POST passou a enviar a tarefa sem id e usar o id devolvido.
+- **Ordem das rotas importa.** Uma rota de edição duplicada depois do `'**'` nunca era alcançada,
+  então o guard não rodava. O Angular usa a primeira rota que combina.
+- **Commitar na ordem das dependências.** Apagar um arquivo antes de o código parar de usá-lo deixou
+  um commit que não compila sozinho.
+- **Deploy sem servidor.** Sem a API publicada, o site quebraria após o merge. O modo demonstração
+  resolveu sem mexer no restante do código: só troca quem responde às requisições.
 
 ---
 
@@ -206,3 +305,10 @@ pastas por responsabilidade**, que deixou cada mudança localizada.
 
 Publicado na Vercel a partir da pasta `gerenciador-tarefas/`. O `vercel.json` define o build e a
 regra de SPA que evita 404 ao atualizar a página em `/tarefas/:id`.
+
+Como o build de produção usa `environment.ts` (`apiDemo: true`), o site publicado registra o
+`apiDemoInterceptor` (`core/demo/`): ele responde às requisições de `/tarefas` **dentro do
+navegador**, imitando o JSON Server (GET, POST, PUT, DELETE e 404), e guarda os dados no
+`localStorage` (chave `tarefas-demo`). Todo o resto, como `TarefasApi`, interceptor de erros, painel
+de sincronia e estados de carregamento, é o mesmo código da versão local. O painel mostra o selo
+**"Modo demonstração"** para deixar isso claro.
